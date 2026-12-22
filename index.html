@@ -71,9 +71,34 @@
     .rearrange-chip:hover {
       transform: translateY(-1px);
     }
+    .step-pill {
+      transition: all 0.2s ease;
+    }
+    .step-pill.done {
+      background-color: #047857;
+      color: #ffffff;
+      border-color: #047857;
+    }
+    .step-pill.active {
+      background-color: #fef3c7;
+      color: #92400e;
+      border-color: #d97706;
+    }
+    .step-pill.locked {
+      background-color: #f3f4f6;
+      color: #9ca3af;
+      border-color: #e5e7eb;
+    }
     img {
       -webkit-user-drag: none;
       user-drag: none;
+    }
+    .fade-in {
+      animation: fadeIn 0.28s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
@@ -110,113 +135,202 @@
       <div id="lessonChips" class="flex flex-wrap gap-2"></div>
     </section>
 
-    <!-- Active Lesson Header + Show/Hide Toggles -->
+    <!-- Active Lesson Header + Image Toggle -->
     <section class="card py-4 bg-emerald-900 text-white border-emerald-800 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 flex-wrap">
         <span id="activeLevelBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-400 text-emerald-950"></span>
         <h2 id="activeLessonTitle" class="text-lg sm:text-xl font-bold"></h2>
       </div>
-
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <button id="togglePic" type="button" class="px-3.5 py-2 rounded-lg bg-white text-emerald-900 font-semibold flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-image"></i> <span>Picture: Show</span>
+      <div class="flex items-center gap-2">
+        <button id="togglePic" type="button" class="px-3.5 py-2 rounded-lg bg-white text-emerald-900 hover:bg-emerald-50 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-image"></i> <span>Show Image</span>
         </button>
-        <button id="togglePron" type="button" class="px-3.5 py-2 rounded-lg bg-amber-400 text-emerald-950 font-semibold flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-volume-high"></i> <span>Pronunciation: Show</span>
-        </button>
-        <button id="toggleMeaning" type="button" class="px-3.5 py-2 rounded-lg bg-white text-emerald-900 font-semibold flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-language"></i> <span>Meaning: Show</span>
+        <button id="btnResetWorkflow" type="button" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-rotate-left"></i> <span>Restart</span>
         </button>
       </div>
     </section>
 
-    <!-- Story Picture (Show/Hide) -->
-    <section id="pictureCard" class="card text-center">
+    <!-- Step-by-Step Progress Tracker -->
+    <section class="card py-3.5">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-semibold">
+        <div id="pillStep1" class="step-pill active border rounded-xl px-3 py-2 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-book-open-reader"></i> <span>1. Reading</span>
+        </div>
+        <div id="pillStep2" class="step-pill locked border rounded-xl px-3 py-2 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-lock"></i> <span>2. Listen</span>
+        </div>
+        <div id="pillStep3" class="step-pill locked border rounded-xl px-3 py-2 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-lock"></i> <span>3. Pronunciation</span>
+        </div>
+        <div id="pillStep4" class="step-pill locked border rounded-xl px-3 py-2 flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-lock"></i> <span>4. Meaning</span>
+        </div>
+        <div id="pillStep5" class="step-pill locked border rounded-xl px-3 py-2 flex items-center justify-center gap-1.5 col-span-2 sm:col-span-1">
+          <i class="fa-solid fa-lock"></i> <span>5. Exercises</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Story Image Panel (Only visible after clicking Show Image) -->
+    <section id="pictureCard" class="hidden card text-center fade-in">
       <img id="lessonImageEl" alt="Story illustration" draggable="false" class="hidden mx-auto max-h-80 rounded-xl border border-gray-200 object-cover" />
-      <div id="lessonImagePlaceholder" class="py-10 px-4 rounded-xl bg-gradient-to-br from-emerald-50 to-amber-50 border border-dashed border-emerald-200 text-emerald-800">
-        <i class="fa-solid fa-school text-4xl text-emerald-600 mb-2"></i>
-        <p class="text-sm font-semibold">No image available for this lesson yet</p>
-      </div>
+      <p id="lessonImageEmpty" class="hidden text-sm font-semibold text-gray-500 py-6">
+        <i class="fa-regular fa-image mr-1.5"></i> No image available
+      </p>
     </section>
 
-    <!-- Audio Player (No download, HTML5 <audio>) -->
-    <section id="audioCard" class="card py-4 flex items-center gap-3 border-amber-200 bg-amber-50/40">
-      <div class="w-11 h-11 rounded-full bg-amber-500 text-emerald-950 flex items-center justify-center shrink-0 text-lg shadow-sm">
-        <i class="fa-solid fa-headphones"></i>
+    <!-- STEP 1: Reading Content (Always visible first) -->
+    <section id="step1Section" class="card space-y-4 fade-in">
+      <div class="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
+        <h3 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">1</span>
+          Reading Content
+        </h3>
+        <span id="doneBadge1" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+          <i class="fa-solid fa-check mr-1"></i> Completed
+        </span>
       </div>
-      <div class="flex-1 min-w-0 space-y-1">
-        <div class="text-xs font-bold text-emerald-950">Listen to the Story</div>
-        <audio id="lessonAudioEl" controls controlsList="nodownload noplaybackrate" class="w-full hidden"></audio>
-        <p id="audioEmptyMsg" class="text-xs text-gray-500">Audio is not available for this lesson yet.</p>
-      </div>
-    </section>
-
-    <!-- Whole Paragraph Reading Section -->
-    <section class="card space-y-4">
-      <h3 class="text-lg font-bold text-emerald-950 border-b border-gray-100 pb-2">
-        <i class="fa-solid fa-book-open-reader text-emerald-700 mr-1"></i> Reading Content
-      </h3>
 
       <div class="p-4 sm:p-5 rounded-xl bg-white border border-gray-200">
         <div class="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-2">English Story</div>
         <p id="englishPara" class="text-lg sm:text-xl font-semibold text-emerald-950 leading-relaxed"></p>
       </div>
 
+      <div class="flex justify-end">
+        <button id="btnCompleteStep1" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold flex items-center gap-2 shadow-sm transition">
+          <i class="fa-solid fa-check-circle"></i> Reading Completed
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: Listen to the Story (Unlocks after Step 1) -->
+    <section id="step2Section" class="hidden card space-y-4 border-amber-200 bg-amber-50/40 fade-in">
+      <div class="flex items-center justify-between gap-2 border-b border-amber-200/70 pb-2">
+        <h3 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-amber-500 text-emerald-950 text-xs font-bold flex items-center justify-center">2</span>
+          Listen to the Story
+        </h3>
+        <span id="doneBadge2" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+          <i class="fa-solid fa-check mr-1"></i> Completed
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-amber-500 text-emerald-950 flex items-center justify-center shrink-0 text-lg shadow-sm">
+          <i class="fa-solid fa-headphones"></i>
+        </div>
+        <div class="flex-1 min-w-0">
+          <audio id="lessonAudioEl" controls controlsList="nodownload noplaybackrate" class="w-full hidden"></audio>
+          <p id="audioEmptyMsg" class="text-sm text-gray-600">Audio is not available for this lesson yet.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button id="btnCompleteStep2" type="button" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-emerald-950 text-sm font-bold flex items-center gap-2 shadow-sm transition">
+          <i class="fa-solid fa-check-circle"></i> Listening Completed
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 3: Bengali Pronunciation (Unlocks after Step 2) -->
+    <section id="step3Section" class="hidden card space-y-4 fade-in">
+      <div class="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
+        <h3 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-amber-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+          Bengali Pronunciation
+        </h3>
+        <div class="flex items-center gap-2">
+          <button id="btnTogglePronVis" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 font-semibold">Hide</button>
+          <span id="doneBadge3" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+            <i class="fa-solid fa-check mr-1"></i> Completed
+          </span>
+        </div>
+      </div>
+
       <div id="pronBox" class="para-pron p-4 sm:p-5 rounded-xl">
-        <div class="text-xs font-bold text-amber-800 uppercase tracking-wide mb-2"><i class="fa-solid fa-volume-high mr-1"></i> Bengali Pronunciation</div>
         <p id="pronPara" class="text-base sm:text-lg font-medium text-amber-950 font-bn leading-relaxed"></p>
       </div>
 
+      <div class="flex justify-end">
+        <button id="btnCompleteStep3" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold flex items-center gap-2 shadow-sm transition">
+          <i class="fa-solid fa-check-circle"></i> Pronunciation Completed
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 4: Bengali Meaning (Unlocks after Step 3) -->
+    <section id="step4Section" class="hidden card space-y-4 fade-in">
+      <div class="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
+        <h3 class="text-lg font-bold text-emerald-950 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">4</span>
+          Bengali Meaning
+        </h3>
+        <div class="flex items-center gap-2">
+          <button id="btnToggleMeaningVis" type="button" class="text-xs px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold">Hide</button>
+          <span id="doneBadge4" class="hidden text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+            <i class="fa-solid fa-check mr-1"></i> Completed
+          </span>
+        </div>
+      </div>
+
       <div id="meaningBox" class="para-meaning p-4 sm:p-5 rounded-xl">
-        <div class="text-xs font-bold text-emerald-800 uppercase tracking-wide mb-2"><i class="fa-solid fa-language mr-1"></i> Bengali Meaning</div>
         <p id="meaningPara" class="text-base sm:text-lg font-medium text-emerald-950 font-bn leading-relaxed"></p>
       </div>
+
+      <div class="flex justify-end">
+        <button id="btnCompleteStep4" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold flex items-center gap-2 shadow-sm transition">
+          <i class="fa-solid fa-check-circle"></i> Meaning Completed — Unlock Exercises
+        </button>
+      </div>
     </section>
 
-    <!-- Score Summary Bar -->
-    <section class="card py-3.5 bg-amber-50 border-amber-200 flex flex-wrap items-center justify-between gap-2">
-      <div class="text-sm font-bold text-amber-950 flex items-center gap-2">
-        <i class="fa-solid fa-trophy text-amber-600"></i>
-        <span>Your Score: <span id="scoreDisplay">0 / 0</span></span>
-      </div>
-      <button id="btnResetScore" type="button" class="text-xs px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 font-semibold transition">
-        <i class="fa-solid fa-rotate-left mr-1"></i> Reset
-      </button>
-    </section>
-
-    <!-- Exercises -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div class="card space-y-3">
-        <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-circle-question text-emerald-700"></i> Questions &amp; Answers</h3>
-        <div id="qaList" class="space-y-3"></div>
-      </div>
-
-      <div class="card space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-box-open text-amber-600"></i> Cloze Test</h3>
-          <button id="btnCheckCloze" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-emerald-950 font-semibold transition">Check Answers</button>
+    <!-- STEP 5: Exercise Panel (Unlocks only after Steps 1–4 are all completed) -->
+    <div id="step5Section" class="hidden space-y-6 fade-in">
+      <section class="card py-3.5 bg-amber-50 border-amber-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-sm font-bold text-amber-950 flex items-center gap-2">
+          <span class="w-7 h-7 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">5</span>
+          <i class="fa-solid fa-trophy text-amber-600"></i>
+          <span>Exercises Unlocked — Your Score: <span id="scoreDisplay">0 / 0</span></span>
         </div>
-        <div id="clozeList" class="space-y-3"></div>
-      </div>
+        <button id="btnResetScore" type="button" class="text-xs px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 font-semibold transition">
+          <i class="fa-solid fa-rotate-left mr-1"></i> Reset Score
+        </button>
+      </section>
 
-      <div class="card space-y-3">
-        <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-shuffle text-emerald-700"></i> Rearrange Sentences</h3>
-        <div id="rearrangeList" class="space-y-4"></div>
-      </div>
-
-      <div class="card space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-underline text-amber-600"></i> Fill in the Blanks</h3>
-          <button id="btnCheckFill" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition">Check Answers</button>
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card space-y-3">
+          <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-circle-question text-emerald-700"></i> Questions &amp; Answers</h3>
+          <div id="qaList" class="space-y-3"></div>
         </div>
-        <div id="fillList" class="space-y-3"></div>
-      </div>
-    </section>
 
-    <section class="card space-y-3">
-      <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-700"></i> True / False</h3>
-      <div id="tfList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-    </section>
+        <div class="card space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-box-open text-amber-600"></i> Cloze Test</h3>
+            <button id="btnCheckCloze" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-emerald-950 font-semibold transition">Check Answers</button>
+          </div>
+          <div id="clozeList" class="space-y-3"></div>
+        </div>
+
+        <div class="card space-y-3">
+          <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-shuffle text-emerald-700"></i> Rearrange Sentences</h3>
+          <div id="rearrangeList" class="space-y-4"></div>
+        </div>
+
+        <div class="card space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-underline text-amber-600"></i> Fill in the Blanks</h3>
+            <button id="btnCheckFill" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition">Check Answers</button>
+          </div>
+          <div id="fillList" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <section class="card space-y-3">
+        <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-700"></i> True / False</h3>
+        <div id="tfList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+    </div>
   </main>
 
   <footer class="text-center text-xs sm:text-sm font-medium text-emerald-900 py-5 border-t border-emerald-100 bg-white">
@@ -306,7 +420,13 @@
 
     let lessons = DEFAULT_LESSONS.slice();
     let activeIdx = 0;
-    let flags = { showPic: true, showPron: false, showMeaning: false };
+
+    // Progressive step workflow state: 1 -> 2 -> 3 -> 4 -> 5
+    let completedStep = 0; // 0 = none done (only Step 1 shown), 1 = Step 1 done (Step 2 shown), ... 4 = all 4 done (Step 5 Exercises unlocked!)
+    let showImageOpen = false;
+    let showPronVis = true;
+    let showMeaningVis = true;
+
     let rearrangeUser = {};
     let tfScores = {};
     let clozeScores = {};
@@ -372,6 +492,72 @@
       return lessons[activeIdx] || DEFAULT_LESSONS[0];
     }
 
+    function resetLessonProgress() {
+      completedStep = 0;
+      showImageOpen = false;
+      showPronVis = true;
+      showMeaningVis = true;
+      rearrangeUser = {};
+      tfScores = {};
+      clozeScores = {};
+      fillScores = {};
+    }
+
+    function updateStepUI() {
+      const steps = [
+        { id: 'pillStep1', label: '1. Reading', icon: 'fa-book-open-reader', done: completedStep >= 1, active: completedStep === 0 },
+        { id: 'pillStep2', label: '2. Listen', icon: 'fa-headphones', done: completedStep >= 2, active: completedStep === 1 },
+        { id: 'pillStep3', label: '3. Pronunciation', icon: 'fa-volume-high', done: completedStep >= 3, active: completedStep === 2 },
+        { id: 'pillStep4', label: '4. Meaning', icon: 'fa-language', done: completedStep >= 4, active: completedStep === 3 },
+        { id: 'pillStep5', label: '5. Exercises', icon: 'fa-list-check', done: false, active: completedStep >= 4 }
+      ];
+
+      steps.forEach(s => {
+        const el = document.getElementById(s.id);
+        if (s.done) {
+          el.className = 'step-pill done border rounded-xl px-3 py-2 flex items-center justify-center gap-1.5' + (s.id === 'pillStep5' ? ' col-span-2 sm:col-span-1' : '');
+          el.innerHTML = `<i class="fa-solid fa-check-circle"></i> <span>${s.label}</span>`;
+        } else if (s.active) {
+          el.className = 'step-pill active border rounded-xl px-3 py-2 flex items-center justify-center gap-1.5' + (s.id === 'pillStep5' ? ' col-span-2 sm:col-span-1' : '');
+          el.innerHTML = `<i class="fa-solid ${s.icon}"></i> <span>${s.label}</span>`;
+        } else {
+          el.className = 'step-pill locked border rounded-xl px-3 py-2 flex items-center justify-center gap-1.5' + (s.id === 'pillStep5' ? ' col-span-2 sm:col-span-1' : '');
+          el.innerHTML = `<i class="fa-solid fa-lock"></i> <span>${s.label}</span>`;
+        }
+      });
+
+      // Toggle section visibility strictly by workflow progress
+      document.getElementById('step2Section').classList.toggle('hidden', completedStep < 1);
+      document.getElementById('step3Section').classList.toggle('hidden', completedStep < 2);
+      document.getElementById('step4Section').classList.toggle('hidden', completedStep < 3);
+      document.getElementById('step5Section').classList.toggle('hidden', completedStep < 4);
+
+      // Completed badges & button states
+      document.getElementById('doneBadge1').classList.toggle('hidden', completedStep < 1);
+      document.getElementById('btnCompleteStep1').classList.toggle('hidden', completedStep >= 1);
+
+      document.getElementById('doneBadge2').classList.toggle('hidden', completedStep < 2);
+      document.getElementById('btnCompleteStep2').classList.toggle('hidden', completedStep >= 2);
+
+      document.getElementById('doneBadge3').classList.toggle('hidden', completedStep < 3);
+      document.getElementById('btnCompleteStep3').classList.toggle('hidden', completedStep >= 3);
+
+      document.getElementById('doneBadge4').classList.toggle('hidden', completedStep < 4);
+      document.getElementById('btnCompleteStep4').classList.toggle('hidden', completedStep >= 4);
+
+      // Image toggle button text & panel
+      const picBtn = document.getElementById('togglePic').querySelector('span');
+      const picCard = document.getElementById('pictureCard');
+      picBtn.textContent = showImageOpen ? 'Hide Image' : 'Show Image';
+      picCard.classList.toggle('hidden', !showImageOpen);
+
+      // Sub-toggles inside Step 3 & 4
+      document.getElementById('pronBox').classList.toggle('hidden', !showPronVis);
+      document.getElementById('btnTogglePronVis').textContent = showPronVis ? 'Hide' : 'Show';
+      document.getElementById('meaningBox').classList.toggle('hidden', !showMeaningVis);
+      document.getElementById('btnToggleMeaningVis').textContent = showMeaningVis ? 'Hide' : 'Show';
+    }
+
     function updateScore() {
       const les = getActiveLesson();
       const ex = les.exercises || {};
@@ -397,12 +583,7 @@
       document.querySelectorAll('.btn-pick-lesson').forEach(btn => {
         btn.addEventListener('click', e => {
           activeIdx = Number(e.currentTarget.dataset.idx);
-          flags.showPron = false;
-          flags.showMeaning = false;
-          rearrangeUser = {};
-          tfScores = {};
-          clozeScores = {};
-          fillScores = {};
+          resetLessonProgress();
           renderAll();
         });
       });
@@ -415,23 +596,20 @@
       document.getElementById('activeLevelBadge').textContent = les.level || 'Reading';
       document.getElementById('activeLessonTitle').textContent = les.title || 'Lesson';
 
-      document.getElementById('togglePic').querySelector('span').textContent = `Picture: ${flags.showPic ? 'Show' : 'Hide'}`;
-      document.getElementById('togglePron').querySelector('span').textContent = `Pronunciation: ${flags.showPron ? 'Show' : 'Hide'}`;
-      document.getElementById('toggleMeaning').querySelector('span').textContent = `Meaning: ${flags.showMeaning ? 'Show' : 'Hide'}`;
-
-      const picCard = document.getElementById('pictureCard');
+      // Image content (only shown when student clicks Show Image)
       const imgEl = document.getElementById('lessonImageEl');
-      const phEl = document.getElementById('lessonImagePlaceholder');
-      picCard.classList.toggle('hidden', !flags.showPic);
+      const imgEmpty = document.getElementById('lessonImageEmpty');
       if (les.imageData) {
         imgEl.src = les.imageData;
         imgEl.classList.remove('hidden');
-        phEl.classList.add('hidden');
+        imgEmpty.classList.add('hidden');
       } else {
+        imgEl.removeAttribute('src');
         imgEl.classList.add('hidden');
-        phEl.classList.remove('hidden');
+        imgEmpty.classList.remove('hidden');
       }
 
+      // Audio content
       const audioEl = document.getElementById('lessonAudioEl');
       const audioEmpty = document.getElementById('audioEmptyMsg');
       if (les.audioData) {
@@ -444,11 +622,10 @@
         audioEmpty.classList.remove('hidden');
       }
 
+      // Paragraphs
       document.getElementById('englishPara').textContent = les.rawStory || '';
       document.getElementById('pronPara').textContent = les.pronunciation || '';
       document.getElementById('meaningPara').textContent = les.meaning || '';
-      document.getElementById('pronBox').classList.toggle('hidden', !flags.showPron);
-      document.getElementById('meaningBox').classList.toggle('hidden', !flags.showMeaning);
 
       // Q&A
       document.getElementById('qaList').innerHTML = (ex.qa || []).map((item, i) => `
@@ -476,40 +653,7 @@
       `).join('');
 
       // Rearrange
-      document.getElementById('rearrangeList').innerHTML = (ex.rearrange || []).map((item, i) => {
-        const chips = String(item.scrambled || '').split('/').map(w => w.trim()).filter(Boolean);
-        const picked = rearrangeUser[i] || [];
-        const target = String(item.answer || '').replace(/[.!?]$/, '').trim().toLowerCase();
-        const isCorrect = picked.length > 0 && picked.join(' ').trim().toLowerCase() === target;
-        return `
-          <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
-            <div class="text-xs text-gray-500 font-semibold">Sentence ${i + 1} (Tap words in order):</div>
-            <div class="min-h-[40px] p-2 rounded-lg bg-white border border-dashed ${isCorrect ? 'border-emerald-600 bg-emerald-50/40' : 'border-emerald-300'} flex flex-wrap gap-1.5 text-sm font-semibold text-emerald-900">
-              ${picked.length ? picked.map(w => `<span class="px-2 py-0.5 rounded bg-emerald-100">${escapeHtml(w)}</span>`).join('') : '<span class="text-gray-400 text-xs">Your sentence...</span>'}
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${chips.map(w => `<button type="button" class="rearrange-chip px-2.5 py-1 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold" data-ridx="${i}" data-word="${escapeAttr(w)}">${escapeHtml(w)}</button>`).join('')}
-              <button type="button" class="btn-re-reset px-2 py-1 rounded-md bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium" data-ridx="${i}">Reset</button>
-            </div>
-            <div class="text-xs font-bold ${isCorrect ? 'text-emerald-700' : 'text-gray-400'}">${isCorrect ? 'Correct! ✓' : ''}</div>
-          </div>
-        `;
-      }).join('');
-
-      document.querySelectorAll('.rearrange-chip').forEach(btn => {
-        btn.addEventListener('click', e => {
-          const ridx = Number(e.currentTarget.dataset.ridx);
-          if (!rearrangeUser[ridx]) rearrangeUser[ridx] = [];
-          rearrangeUser[ridx].push(e.currentTarget.dataset.word);
-          renderActiveLesson();
-        });
-      });
-      document.querySelectorAll('.btn-re-reset').forEach(btn => {
-        btn.addEventListener('click', e => {
-          rearrangeUser[Number(e.currentTarget.dataset.ridx)] = [];
-          renderActiveLesson();
-        });
-      });
+      renderRearrange();
 
       // Fill in the blanks
       document.getElementById('fillList').innerHTML = (ex.fill || []).map((item, i) => `
@@ -547,7 +691,46 @@
         });
       });
 
+      updateStepUI();
       updateScore();
+    }
+
+    function renderRearrange() {
+      const ex = getActiveLesson().exercises || {};
+      document.getElementById('rearrangeList').innerHTML = (ex.rearrange || []).map((item, i) => {
+        const chips = String(item.scrambled || '').split('/').map(w => w.trim()).filter(Boolean);
+        const picked = rearrangeUser[i] || [];
+        const target = String(item.answer || '').replace(/[.!?]$/, '').trim().toLowerCase();
+        const isCorrect = picked.length > 0 && picked.join(' ').trim().toLowerCase() === target;
+        return `
+          <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
+            <div class="text-xs text-gray-500 font-semibold">Sentence ${i + 1} (Tap words in order):</div>
+            <div class="min-h-[40px] p-2 rounded-lg bg-white border border-dashed ${isCorrect ? 'border-emerald-600 bg-emerald-50/40' : 'border-emerald-300'} flex flex-wrap gap-1.5 text-sm font-semibold text-emerald-900">
+              ${picked.length ? picked.map(w => `<span class="px-2 py-0.5 rounded bg-emerald-100">${escapeHtml(w)}</span>`).join('') : '<span class="text-gray-400 text-xs">Your sentence...</span>'}
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${chips.map(w => `<button type="button" class="rearrange-chip px-2.5 py-1 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold" data-ridx="${i}" data-word="${escapeAttr(w)}">${escapeHtml(w)}</button>`).join('')}
+              <button type="button" class="btn-re-reset px-2 py-1 rounded-md bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium" data-ridx="${i}">Reset</button>
+            </div>
+            <div class="text-xs font-bold ${isCorrect ? 'text-emerald-700' : 'text-gray-400'}">${isCorrect ? 'Correct! ✓' : ''}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.rearrange-chip').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const ridx = Number(e.currentTarget.dataset.ridx);
+          if (!rearrangeUser[ridx]) rearrangeUser[ridx] = [];
+          rearrangeUser[ridx].push(e.currentTarget.dataset.word);
+          renderRearrange();
+        });
+      });
+      document.querySelectorAll('.btn-re-reset').forEach(btn => {
+        btn.addEventListener('click', e => {
+          rearrangeUser[Number(e.currentTarget.dataset.ridx)] = [];
+          renderRearrange();
+        });
+      });
     }
 
     function renderAll() {
@@ -555,10 +738,33 @@
       renderActiveLesson();
     }
 
+    // Step progression handlers
+    document.getElementById('btnCompleteStep1').addEventListener('click', () => {
+      if (completedStep < 1) completedStep = 1;
+      updateStepUI();
+      document.getElementById('step2Section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    document.getElementById('btnCompleteStep2').addEventListener('click', () => {
+      if (completedStep < 2) completedStep = 2;
+      updateStepUI();
+      document.getElementById('step3Section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    document.getElementById('btnCompleteStep3').addEventListener('click', () => {
+      if (completedStep < 3) completedStep = 3;
+      updateStepUI();
+      document.getElementById('step4Section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    document.getElementById('btnCompleteStep4').addEventListener('click', () => {
+      if (completedStep < 4) completedStep = 4;
+      updateStepUI();
+      document.getElementById('step5Section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+
+    document.getElementById('togglePic').addEventListener('click', () => { showImageOpen = !showImageOpen; updateStepUI(); });
+    document.getElementById('btnTogglePronVis').addEventListener('click', () => { showPronVis = !showPronVis; updateStepUI(); });
+    document.getElementById('btnToggleMeaningVis').addEventListener('click', () => { showMeaningVis = !showMeaningVis; updateStepUI(); });
+    document.getElementById('btnResetWorkflow').addEventListener('click', () => { resetLessonProgress(); renderActiveLesson(); });
     document.getElementById('levelFilter').addEventListener('change', renderLessonChips);
-    document.getElementById('togglePic').addEventListener('click', () => { flags.showPic = !flags.showPic; renderActiveLesson(); });
-    document.getElementById('togglePron').addEventListener('click', () => { flags.showPron = !flags.showPron; renderActiveLesson(); });
-    document.getElementById('toggleMeaning').addEventListener('click', () => { flags.showMeaning = !flags.showMeaning; renderActiveLesson(); });
 
     document.getElementById('btnCheckCloze').addEventListener('click', () => {
       document.querySelectorAll('.cloze-input').forEach(inp => {
