@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Student Portal — English Spur Institute</title>
+  <title>Reading App — English Spur Institute</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -84,7 +84,7 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <a href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 min-w-0 hover:opacity-95 transition">
         <img src="logo.png" alt="English Spur Institute" draggable="false" class="h-10 sm:h-11 w-auto object-contain rounded-lg bg-white/95 p-1 shrink-0" />
-        <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">Student Portal — English Spur Institute</h1>
+        <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">Reading App — English Spur Institute</h1>
       </a>
       <a href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-bold shrink-0 transition">
         <i class="fa-solid fa-house"></i> Main Site
@@ -140,13 +140,14 @@
     </section>
 
     <!-- Audio Player (No download, HTML5 <audio>) -->
-    <section id="audioCard" class="hidden card py-4 flex items-center gap-3 border-amber-200 bg-amber-50/40">
+    <section id="audioCard" class="card py-4 flex items-center gap-3 border-amber-200 bg-amber-50/40">
       <div class="w-11 h-11 rounded-full bg-amber-500 text-emerald-950 flex items-center justify-center shrink-0 text-lg shadow-sm">
         <i class="fa-solid fa-headphones"></i>
       </div>
       <div class="flex-1 min-w-0 space-y-1">
         <div class="text-xs font-bold text-emerald-950">Listen to the Story</div>
-        <audio id="lessonAudioEl" controls controlsList="nodownload noplaybackrate" class="w-full"></audio>
+        <audio id="lessonAudioEl" controls controlsList="nodownload noplaybackrate" class="w-full hidden"></audio>
+        <p id="audioEmptyMsg" class="text-xs text-gray-500">Audio is not available for this lesson yet.</p>
       </div>
     </section>
 
@@ -305,7 +306,7 @@
 
     let lessons = DEFAULT_LESSONS.slice();
     let activeIdx = 0;
-    let flags = { showPic: true, showPron: true, showMeaning: true };
+    let flags = { showPic: true, showPron: false, showMeaning: false };
     let rearrangeUser = {};
     let tfScores = {};
     let clozeScores = {};
@@ -386,6 +387,8 @@
       document.querySelectorAll('.btn-pick-lesson').forEach(btn => {
         btn.addEventListener('click', e => {
           activeIdx = Number(e.currentTarget.dataset.idx);
+          flags.showPron = false;
+          flags.showMeaning = false;
           rearrangeUser = {};
           tfScores = {};
           clozeScores = {};
@@ -419,14 +422,16 @@
         phEl.classList.remove('hidden');
       }
 
-      const audioCard = document.getElementById('audioCard');
       const audioEl = document.getElementById('lessonAudioEl');
+      const audioEmpty = document.getElementById('audioEmptyMsg');
       if (les.audioData) {
         audioEl.src = les.audioData;
-        audioCard.classList.remove('hidden');
+        audioEl.classList.remove('hidden');
+        audioEmpty.classList.add('hidden');
       } else {
         audioEl.removeAttribute('src');
-        audioCard.classList.add('hidden');
+        audioEl.classList.add('hidden');
+        audioEmpty.classList.remove('hidden');
       }
 
       document.getElementById('englishPara').textContent = les.rawStory || '';
