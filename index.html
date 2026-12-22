@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ইংলিশ রিডিং অ্যাপ — স্টুডেন্ট পোর্টাল</title>
+  <title>Student Portal — English Spur Institute</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -13,16 +13,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
       line-height: 1.7;
       background-color: #f3f7f5;
       color: #1f2937;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
     }
     h1, h2, h3, h4 {
       line-height: 1.25;
     }
-    .font-en {
-      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+    .font-bn {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
     }
     .card {
       background: #ffffff;
@@ -65,19 +71,9 @@
     .rearrange-chip:hover {
       transform: translateY(-1px);
     }
-    .toast {
-      position: fixed;
-      bottom: 1.25rem;
-      right: 1.25rem;
-      z-index: 60;
-      transform: translateY(16px);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-    }
-    .toast.show {
-      transform: translateY(0);
-      opacity: 1;
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
     }
   </style>
 </head>
@@ -85,42 +81,27 @@
 
   <!-- Header -->
   <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-md sticky top-0 z-40">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 text-lg shrink-0">
-          <i class="fa-solid fa-graduation-cap"></i>
-        </div>
-        <div>
-          <h1 class="text-lg sm:text-xl font-bold tracking-tight">ইংলিশ রিডিং প্র্যাকটিস অ্যাপ</h1>
-          <p class="text-xs text-emerald-200">পড়ুন, শুনুন এবং অনুশীলন করুন — সহজ বাংলা উচ্চারণ ও মানে সহ</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 flex-wrap">
-        <span id="syncStatus" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-900 border border-emerald-700 text-emerald-200 flex items-center gap-1.5">
-          <i class="fa-solid fa-circle-notch fa-spin text-amber-300"></i> <span>লোড হচ্ছে...</span>
-        </span>
-        <label for="jsonImportInput" class="cursor-pointer px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-medium flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-file-import"></i> <span>JSON ইমপোর্ট</span>
-          <input id="jsonImportInput" type="file" accept=".json,application/json" class="hidden" />
-        </label>
-        <button id="btnRefreshLessons" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-emerald-950 font-semibold text-xs flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-arrows-rotate"></i> <span>রিফ্রেশ</span>
-        </button>
-      </div>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <a href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 min-w-0 hover:opacity-95 transition">
+        <img src="logo.png" alt="English Spur Institute" draggable="false" class="h-10 sm:h-11 w-auto object-contain rounded-lg bg-white/95 p-1 shrink-0" />
+        <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">Student Portal — English Spur Institute</h1>
+      </a>
+      <a href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-bold shrink-0 transition">
+        <i class="fa-solid fa-house"></i> Main Site
+      </a>
     </div>
   </header>
 
-  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
+  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
 
-    <!-- Lesson Selector Bar -->
+    <!-- Lesson Selector -->
     <section class="card py-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="font-bold text-emerald-950 flex items-center gap-2">
-          <i class="fa-solid fa-book-open text-emerald-700"></i> লেসন বেছে নিন (<span id="lessonCount">0</span>)
+          <i class="fa-solid fa-book-open text-emerald-700"></i> Select Lesson (<span id="lessonCount">0</span>)
         </h2>
         <select id="levelFilter" class="text-xs px-3 py-1.5 rounded-lg border border-gray-300 bg-white outline-none">
-          <option value="ALL">সব লেভেল</option>
+          <option value="ALL">All Levels</option>
           <option value="Beginner (Level 1)">Beginner (Level 1)</option>
           <option value="Elementary (Level 2)">Elementary (Level 2)</option>
           <option value="Intermediate (Level 3)">Intermediate (Level 3)</option>
@@ -131,66 +112,63 @@
 
     <!-- Active Lesson Header + Show/Hide Toggles -->
     <section class="card py-4 bg-emerald-900 text-white border-emerald-800 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <span id="activeLevelBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-400 text-emerald-950"></span>
-          <h2 id="activeLessonTitle" class="text-lg sm:text-xl font-bold font-en"></h2>
-        </div>
-        <p class="text-xs text-emerald-200 mt-0.5">নিচের বাটনগুলো চাপ দিয়ে ছবি, বাংলা উচ্চারণ ও বাংলা মানে Show / Hide করুন</p>
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span id="activeLevelBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-amber-400 text-emerald-950"></span>
+        <h2 id="activeLessonTitle" class="text-lg sm:text-xl font-bold"></h2>
       </div>
 
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <button id="togglePic" type="button" class="px-3.5 py-2 rounded-lg bg-white text-emerald-900 font-semibold flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-image"></i> <span>ছবি: Show</span>
+          <i class="fa-solid fa-image"></i> <span>Picture: Show</span>
         </button>
         <button id="togglePron" type="button" class="px-3.5 py-2 rounded-lg bg-amber-400 text-emerald-950 font-semibold flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-volume-high"></i> <span>উচ্চারণ: Show</span>
+          <i class="fa-solid fa-volume-high"></i> <span>Pronunciation: Show</span>
         </button>
         <button id="toggleMeaning" type="button" class="px-3.5 py-2 rounded-lg bg-white text-emerald-900 font-semibold flex items-center gap-1.5 transition">
-          <i class="fa-solid fa-language"></i> <span>বাংলা মানে: Show</span>
+          <i class="fa-solid fa-language"></i> <span>Meaning: Show</span>
         </button>
       </div>
     </section>
 
-    <!-- Story Image (Show/Hide) -->
+    <!-- Story Picture (Show/Hide) -->
     <section id="pictureCard" class="card text-center">
-      <img id="lessonImageEl" alt="Story illustration" class="hidden mx-auto max-h-80 rounded-xl border border-gray-200 object-cover" />
+      <img id="lessonImageEl" alt="Story illustration" draggable="false" class="hidden mx-auto max-h-80 rounded-xl border border-gray-200 object-cover" />
       <div id="lessonImagePlaceholder" class="py-10 px-4 rounded-xl bg-gradient-to-br from-emerald-50 to-amber-50 border border-dashed border-emerald-200 text-emerald-800">
         <i class="fa-solid fa-school text-4xl text-emerald-600 mb-2"></i>
-        <p class="text-sm font-semibold">এই লেসনের জন্য এখনো কোনো ছবি যুক্ত করা হয়নি</p>
+        <p class="text-sm font-semibold">No image available for this lesson yet</p>
       </div>
     </section>
 
-    <!-- Audio Player (HTML5 <audio>, Google Meet Safe) -->
-    <section id="audioCard" class="hidden card py-4 flex items-center gap-3">
-      <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+    <!-- Audio Player (No download, HTML5 <audio>) -->
+    <section id="audioCard" class="hidden card py-4 flex items-center gap-3 border-amber-200 bg-amber-50/40">
+      <div class="w-11 h-11 rounded-full bg-amber-500 text-emerald-950 flex items-center justify-center shrink-0 text-lg shadow-sm">
         <i class="fa-solid fa-headphones"></i>
       </div>
-      <div class="flex-1 min-w-0">
-        <div class="text-xs font-bold text-emerald-900 mb-1">স্টোরি অডিও শুনুন</div>
-        <audio id="lessonAudioEl" controls class="w-full"></audio>
+      <div class="flex-1 min-w-0 space-y-1">
+        <div class="text-xs font-bold text-emerald-950">Listen to the Story</div>
+        <audio id="lessonAudioEl" controls controlsList="nodownload noplaybackrate" class="w-full"></audio>
       </div>
     </section>
 
     <!-- Whole Paragraph Reading Section -->
     <section class="card space-y-4">
       <h3 class="text-lg font-bold text-emerald-950 border-b border-gray-100 pb-2">
-        <i class="fa-solid fa-book-open-reader text-emerald-700 mr-1"></i> রিডিং কন্টেন্ট
+        <i class="fa-solid fa-book-open-reader text-emerald-700 mr-1"></i> Reading Content
       </h3>
 
       <div class="p-4 sm:p-5 rounded-xl bg-white border border-gray-200">
         <div class="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-2">English Story</div>
-        <p id="englishPara" class="text-lg sm:text-xl font-semibold text-emerald-950 font-en leading-relaxed"></p>
+        <p id="englishPara" class="text-lg sm:text-xl font-semibold text-emerald-950 leading-relaxed"></p>
       </div>
 
       <div id="pronBox" class="para-pron p-4 sm:p-5 rounded-xl">
-        <div class="text-xs font-bold text-amber-800 mb-2"><i class="fa-solid fa-volume-high mr-1"></i> বাংলা উচ্চারণ</div>
-        <p id="pronPara" class="text-base sm:text-lg font-medium text-amber-950 leading-relaxed"></p>
+        <div class="text-xs font-bold text-amber-800 uppercase tracking-wide mb-2"><i class="fa-solid fa-volume-high mr-1"></i> Bengali Pronunciation</div>
+        <p id="pronPara" class="text-base sm:text-lg font-medium text-amber-950 font-bn leading-relaxed"></p>
       </div>
 
       <div id="meaningBox" class="para-meaning p-4 sm:p-5 rounded-xl">
-        <div class="text-xs font-bold text-emerald-800 mb-2"><i class="fa-solid fa-language mr-1"></i> বাংলা মানে</div>
-        <p id="meaningPara" class="text-base sm:text-lg font-medium text-emerald-950 leading-relaxed"></p>
+        <div class="text-xs font-bold text-emerald-800 uppercase tracking-wide mb-2"><i class="fa-solid fa-language mr-1"></i> Bengali Meaning</div>
+        <p id="meaningPara" class="text-base sm:text-lg font-medium text-emerald-950 font-bn leading-relaxed"></p>
       </div>
     </section>
 
@@ -198,65 +176,73 @@
     <section class="card py-3.5 bg-amber-50 border-amber-200 flex flex-wrap items-center justify-between gap-2">
       <div class="text-sm font-bold text-amber-950 flex items-center gap-2">
         <i class="fa-solid fa-trophy text-amber-600"></i>
-        <span>আপনার অনুশীলনের স্কোর: <span id="scoreDisplay">0 / 0</span></span>
+        <span>Your Score: <span id="scoreDisplay">0 / 0</span></span>
       </div>
       <button id="btnResetScore" type="button" class="text-xs px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 font-semibold transition">
-        <i class="fa-solid fa-rotate-left mr-1"></i> সব রিসেট করুন
+        <i class="fa-solid fa-rotate-left mr-1"></i> Reset
       </button>
     </section>
 
-    <!-- Exercises Grid -->
+    <!-- Exercises -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Q&A -->
       <div class="card space-y-3">
-        <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-circle-question text-emerald-700"></i> প্রশ্ন ও উত্তর (Q&amp;A)</h3>
+        <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-circle-question text-emerald-700"></i> Questions &amp; Answers</h3>
         <div id="qaList" class="space-y-3"></div>
       </div>
 
-      <!-- Cloze Box -->
       <div class="card space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-box-open text-amber-600"></i> ক্লোজ টেস্ট (বক্সে উত্তর লিখুন)</h3>
-          <button id="btnCheckCloze" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-emerald-950 font-semibold transition">উত্তর যাচাই</button>
+          <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-box-open text-amber-600"></i> Cloze Test</h3>
+          <button id="btnCheckCloze" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-emerald-950 font-semibold transition">Check Answers</button>
         </div>
         <div id="clozeList" class="space-y-3"></div>
       </div>
 
-      <!-- Rearrange -->
       <div class="card space-y-3">
-        <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-shuffle text-emerald-700"></i> রি-অ্যারেঞ্জ (শব্দে ট্যাপ করে বাক্য সাজান)</h3>
+        <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-shuffle text-emerald-700"></i> Rearrange Sentences</h3>
         <div id="rearrangeList" class="space-y-4"></div>
       </div>
 
-      <!-- Fill in the blanks -->
       <div class="card space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-underline text-amber-600"></i> ফিল ইন দ্য ব্ল্যাঙ্কস</h3>
-          <button id="btnCheckFill" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition">উত্তর যাচাই</button>
+          <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-underline text-amber-600"></i> Fill in the Blanks</h3>
+          <button id="btnCheckFill" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition">Check Answers</button>
         </div>
         <div id="fillList" class="space-y-3"></div>
       </div>
     </section>
 
-    <!-- True / False -->
     <section class="card space-y-3">
-      <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-700"></i> ট্রু / ফলস (True / False)</h3>
+      <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-700"></i> True / False</h3>
       <div id="tfList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
   </main>
 
-  <footer class="text-center text-xs text-gray-500 py-5 border-t border-gray-200 bg-white">
-    ইংলিশ রিডিং প্র্যাকটিস পোর্টাল • নিরাপদ স্টুডেন্ট ভিউ (কোনো অ্যাডমিন বা API Key নেই)
+  <footer class="text-center text-xs sm:text-sm font-medium text-emerald-900 py-5 border-t border-emerald-100 bg-white">
+    <a href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-700 hover:underline">
+      Developed by Sovan Kapri — English Spur Institute
+    </a>
   </footer>
 
-  <!-- Toast -->
-  <div id="toast" class="toast bg-emerald-950 text-white px-4 py-2.5 rounded-xl shadow-lg border border-emerald-700 flex items-center gap-2 text-sm">
-    <i id="toastIcon" class="fa-solid fa-circle-check text-amber-400"></i>
-    <span id="toastMsg">সম্পন্ন!</span>
-  </div>
-
   <script>
-    // --- Read-Only Firebase Setup (Isolated collection: reading_app_lessons) ---
+    // --- Anti-Copy / Anti-Right-Click / Anti-DevTools ---
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+      const k = (e.key || '').toLowerCase();
+      const inInput = ['input', 'textarea'].includes((e.target?.tagName || '').toLowerCase());
+      if (
+        e.key === 'F12' ||
+        (e.ctrlKey && e.shiftKey && ['i', 'j', 'c', 'k'].includes(k)) ||
+        (e.ctrlKey && ['u', 's', 'p'].includes(k)) ||
+        (e.ctrlKey && k === 'c' && !inInput)
+      ) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    });
+    document.addEventListener('dragstart', e => e.preventDefault());
+
+    // --- Read-Only Firebase Setup (Isolated: reading_app_lessons) ---
     const FIREBASE_COLLECTION = 'reading_app_lessons';
     const firebaseConfig = {
       apiKey: 'AIzaSyCnYiWpRov5P75hAN5qbZmhan-zxoB-HzU',
@@ -277,7 +263,6 @@
       fbDb = null;
     }
 
-    // Fallback default lesson so the app opens rich even before the first cloud save
     const DEFAULT_LESSONS = [
       {
         _docId: 'sample-narayan-das',
@@ -326,17 +311,6 @@
     let clozeScores = {};
     let fillScores = {};
 
-    function showToast(msg, isError = false) {
-      const el = document.getElementById('toast');
-      document.getElementById('toastMsg').textContent = msg;
-      document.getElementById('toastIcon').className = isError
-        ? 'fa-solid fa-triangle-exclamation text-red-400'
-        : 'fa-solid fa-circle-check text-amber-400';
-      el.classList.add('show');
-      clearTimeout(window._t);
-      window._t = setTimeout(() => el.classList.remove('show'), 2500);
-    }
-
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -348,33 +322,37 @@
       return escapeHtml(str).replace(/'/g, '&#39;');
     }
 
-    function setSyncBadge(text, ok = true) {
-      const el = document.getElementById('syncStatus');
-      el.innerHTML = ok
-        ? `<i class="fa-solid fa-cloud-check text-amber-300"></i> <span>${escapeHtml(text)}</span>`
-        : `<i class="fa-solid fa-cloud text-emerald-300"></i> <span>${escapeHtml(text)}</span>`;
-    }
-
     async function fetchCloudLessons() {
       if (!fbDb) {
-        setSyncBadge('স্যাম্পল মোড', false);
         renderAll();
         return;
       }
       try {
         const snap = await fbDb.collection(FIREBASE_COLLECTION).get();
+        const rawDocs = [];
+        snap.forEach(doc => rawDocs.push({ _docId: doc.id, ...doc.data() }));
+        const chunkMap = {};
         const items = [];
-        snap.forEach(doc => items.push({ _docId: doc.id, ...doc.data() }));
+        rawDocs.forEach(d => {
+          if (d.isAudioChunk && d.parentId) {
+            if (!chunkMap[d.parentId]) chunkMap[d.parentId] = [];
+            chunkMap[d.parentId].push(d);
+          } else {
+            items.push(d);
+          }
+        });
+        items.forEach(les => {
+          if (!les.audioData && chunkMap[les._docId]?.length) {
+            const parts = chunkMap[les._docId].sort((x, y) => (x.chunkIndex || 0) - (y.chunkIndex || 0));
+            les.audioData = parts.map(p => p.data || '').join('');
+          }
+        });
         if (items.length) {
           lessons = items.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
           activeIdx = 0;
-          setSyncBadge(`Firebase লাইভ (${items.length})`, true);
-          showToast(`Firebase থেকে ${items.length}টি লেসন লোড হয়েছে!`);
-        } else {
-          setSyncBadge('স্যাম্পল লেসন', false);
         }
       } catch (e) {
-        setSyncBadge('অফলাইন / স্যাম্পল', false);
+        // Keep fallback lesson silently
       }
       renderAll();
     }
@@ -399,11 +377,11 @@
       document.getElementById('lessonCount').textContent = filtered.length;
       document.getElementById('lessonChips').innerHTML = filtered.length
         ? filtered.map(({ l, i }) => `
-            <button type="button" class="btn-pick-lesson px-3.5 py-2 rounded-xl text-sm font-semibold font-en border transition ${i === activeIdx ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-emerald-950 border-gray-200 hover:border-emerald-400'}" data-idx="${i}">
-              ${escapeHtml(l.title || 'Untitled')}
+            <button type="button" class="btn-pick-lesson px-3.5 py-2 rounded-xl text-sm font-semibold border transition ${i === activeIdx ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-emerald-950 border-gray-200 hover:border-emerald-400'}" data-idx="${i}">
+              ${escapeHtml(l.title || 'Lesson')}
             </button>
           `).join('')
-        : '<span class="text-xs text-gray-500">এই লেভেলে কোনো লেসন নেই।</span>';
+        : '<span class="text-xs text-gray-500">No lessons available for this level.</span>';
 
       document.querySelectorAll('.btn-pick-lesson').forEach(btn => {
         btn.addEventListener('click', e => {
@@ -424,9 +402,9 @@
       document.getElementById('activeLevelBadge').textContent = les.level || 'Reading';
       document.getElementById('activeLessonTitle').textContent = les.title || 'Lesson';
 
-      document.getElementById('togglePic').querySelector('span').textContent = `ছবি: ${flags.showPic ? 'Show' : 'Hide'}`;
-      document.getElementById('togglePron').querySelector('span').textContent = `উচ্চারণ: ${flags.showPron ? 'Show' : 'Hide'}`;
-      document.getElementById('toggleMeaning').querySelector('span').textContent = `বাংলা মানে: ${flags.showMeaning ? 'Show' : 'Hide'}`;
+      document.getElementById('togglePic').querySelector('span').textContent = `Picture: ${flags.showPic ? 'Show' : 'Hide'}`;
+      document.getElementById('togglePron').querySelector('span').textContent = `Pronunciation: ${flags.showPron ? 'Show' : 'Hide'}`;
+      document.getElementById('toggleMeaning').querySelector('span').textContent = `Meaning: ${flags.showMeaning ? 'Show' : 'Hide'}`;
 
       const picCard = document.getElementById('pictureCard');
       const imgEl = document.getElementById('lessonImageEl');
@@ -447,6 +425,7 @@
         audioEl.src = les.audioData;
         audioCard.classList.remove('hidden');
       } else {
+        audioEl.removeAttribute('src');
         audioCard.classList.add('hidden');
       }
 
@@ -459,11 +438,11 @@
       // Q&A
       document.getElementById('qaList').innerHTML = (ex.qa || []).map((item, i) => `
         <div class="p-3 rounded-lg bg-emerald-50/40 border border-emerald-100 space-y-1.5">
-          <div class="text-sm font-semibold text-emerald-950 font-en">${i + 1}. ${escapeHtml(item.question)}</div>
-          <button type="button" class="btn-qa-toggle text-xs text-amber-700 font-semibold hover:underline" data-idx="${i}">উত্তর দেখুন / লুকান</button>
-          <div id="qaAns_${i}" class="hidden text-sm text-emerald-900 bg-white px-3 py-1.5 rounded border border-emerald-200 font-en">${escapeHtml(item.answer)}</div>
+          <div class="text-sm font-semibold text-emerald-950">${i + 1}. ${escapeHtml(item.question)}</div>
+          <button type="button" class="btn-qa-toggle text-xs text-amber-700 font-semibold hover:underline" data-idx="${i}">Show / Hide Answer</button>
+          <div id="qaAns_${i}" class="hidden text-sm text-emerald-900 bg-white px-3 py-1.5 rounded border border-emerald-200">${escapeHtml(item.answer)}</div>
         </div>
-      `).join('') || '<p class="text-xs text-gray-400">কোনো প্রশ্ন নেই।</p>';
+      `).join('');
       document.querySelectorAll('.btn-qa-toggle').forEach(btn => {
         btn.addEventListener('click', e => {
           document.getElementById('qaAns_' + e.currentTarget.dataset.idx).classList.toggle('hidden');
@@ -472,14 +451,14 @@
 
       // Cloze
       document.getElementById('clozeList').innerHTML = (ex.cloze || []).map((item, i) => `
-        <div class="p-3 rounded-lg bg-amber-50/40 border border-amber-100 text-sm font-en flex flex-wrap items-center gap-1">
+        <div class="p-3 rounded-lg bg-amber-50/40 border border-amber-100 text-sm flex flex-wrap items-center gap-1">
           <span class="font-semibold text-gray-700 mr-1">${i + 1}.</span>
           <span>${escapeHtml(item.before)}</span>
           <input type="text" class="cloze-input" data-idx="${i}" data-ans="${escapeAttr(item.answer)}" placeholder="?" />
           <span>${escapeHtml(item.after)}</span>
           <span id="clozeRes_${i}" class="text-xs font-bold ml-2"></span>
         </div>
-      `).join('') || '<p class="text-xs text-gray-400">কোনো ক্লোজ প্রশ্ন নেই।</p>';
+      `).join('');
 
       // Rearrange
       document.getElementById('rearrangeList').innerHTML = (ex.rearrange || []).map((item, i) => {
@@ -489,18 +468,18 @@
         const isCorrect = picked.length > 0 && picked.join(' ').trim().toLowerCase() === target;
         return `
           <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
-            <div class="text-xs text-gray-500 font-semibold">বাক্য ${i + 1} (শব্দগুলোতে ক্লিক করে সাজান):</div>
-            <div class="min-h-[40px] p-2 rounded-lg bg-white border border-dashed ${isCorrect ? 'border-emerald-600 bg-emerald-50/40' : 'border-emerald-300'} flex flex-wrap gap-1.5 font-en text-sm font-semibold text-emerald-900">
-              ${picked.length ? picked.map(w => `<span class="px-2 py-0.5 rounded bg-emerald-100">${escapeHtml(w)}</span>`).join('') : '<span class="text-gray-400 text-xs">এখানে সাজানো বাক্য দেখা যাবে...</span>'}
+            <div class="text-xs text-gray-500 font-semibold">Sentence ${i + 1} (Tap words in order):</div>
+            <div class="min-h-[40px] p-2 rounded-lg bg-white border border-dashed ${isCorrect ? 'border-emerald-600 bg-emerald-50/40' : 'border-emerald-300'} flex flex-wrap gap-1.5 text-sm font-semibold text-emerald-900">
+              ${picked.length ? picked.map(w => `<span class="px-2 py-0.5 rounded bg-emerald-100">${escapeHtml(w)}</span>`).join('') : '<span class="text-gray-400 text-xs">Your sentence...</span>'}
             </div>
             <div class="flex flex-wrap gap-1.5">
-              ${chips.map(w => `<button type="button" class="rearrange-chip px-2.5 py-1 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold font-en" data-ridx="${i}" data-word="${escapeAttr(w)}">${escapeHtml(w)}</button>`).join('')}
-              <button type="button" class="btn-re-reset px-2 py-1 rounded-md bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium" data-ridx="${i}">রিসেট</button>
+              ${chips.map(w => `<button type="button" class="rearrange-chip px-2.5 py-1 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold" data-ridx="${i}" data-word="${escapeAttr(w)}">${escapeHtml(w)}</button>`).join('')}
+              <button type="button" class="btn-re-reset px-2 py-1 rounded-md bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium" data-ridx="${i}">Reset</button>
             </div>
-            <div class="text-xs font-bold ${isCorrect ? 'text-emerald-700' : 'text-gray-400'}">${isCorrect ? 'একদম সঠিক হয়েছে! ✓' : ''}</div>
+            <div class="text-xs font-bold ${isCorrect ? 'text-emerald-700' : 'text-gray-400'}">${isCorrect ? 'Correct! ✓' : ''}</div>
           </div>
         `;
-      }).join('') || '<p class="text-xs text-gray-400">কোনো রি-অ্যারেঞ্জ প্রশ্ন নেই।</p>';
+      }).join('');
 
       document.querySelectorAll('.rearrange-chip').forEach(btn => {
         btn.addEventListener('click', e => {
@@ -520,25 +499,25 @@
       // Fill in the blanks
       document.getElementById('fillList').innerHTML = (ex.fill || []).map((item, i) => `
         <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
-          <div class="text-sm font-en font-medium text-gray-800">${i + 1}. ${escapeHtml(item.prompt)}</div>
+          <div class="text-sm font-medium text-gray-800">${i + 1}. ${escapeHtml(item.prompt)}</div>
           <div class="flex items-center gap-2">
-            <input type="text" class="fill-input flex-1 px-2.5 py-1.5 rounded border border-gray-300 text-sm font-en bg-white" data-idx="${i}" data-ans="${escapeAttr(item.answer)}" placeholder="শূন্যস্থানের শব্দ লিখুন" />
+            <input type="text" class="fill-input flex-1 px-2.5 py-1.5 rounded border border-gray-300 text-sm bg-white" data-idx="${i}" data-ans="${escapeAttr(item.answer)}" placeholder="Type missing word" />
             <span id="fillRes_${i}" class="text-xs font-bold shrink-0"></span>
           </div>
         </div>
-      `).join('') || '<p class="text-xs text-gray-400">কোনো প্রশ্ন নেই।</p>';
+      `).join('');
 
       // True / False
       document.getElementById('tfList').innerHTML = (ex.tf || []).map((item, i) => `
         <div class="p-3 rounded-lg bg-white border border-gray-200 flex flex-wrap items-center justify-between gap-2">
-          <span class="text-sm font-en font-medium text-gray-800">${i + 1}. ${escapeHtml(item.statement)}</span>
+          <span class="text-sm font-medium text-gray-800">${i + 1}. ${escapeHtml(item.statement)}</span>
           <div class="flex items-center gap-1.5">
             <button type="button" class="btn-tf px-3 py-1 rounded text-xs font-semibold border border-emerald-300 text-emerald-800 hover:bg-emerald-50" data-idx="${i}" data-pick="true">True</button>
             <button type="button" class="btn-tf px-3 py-1 rounded text-xs font-semibold border border-red-300 text-red-700 hover:bg-red-50" data-idx="${i}" data-pick="false">False</button>
-            <span id="tfRes_${i}" class="text-xs font-bold ml-1">${tfScores[i] === true ? 'সঠিক!' : (tfScores[i] === false ? 'ভুল' : '')}</span>
+            <span id="tfRes_${i}" class="text-xs font-bold ml-1">${tfScores[i] === true ? 'Correct!' : (tfScores[i] === false ? 'Wrong' : '')}</span>
           </div>
         </div>
-      `).join('') || '<p class="text-xs text-gray-400">কোনো ট্রু/ফলস নেই।</p>';
+      `).join('');
 
       document.querySelectorAll('.btn-tf').forEach(btn => {
         btn.addEventListener('click', e => {
@@ -547,7 +526,7 @@
           const ok = pick === !!((ex.tf || [])[i]?.answer);
           tfScores[i] = ok;
           const resEl = document.getElementById('tfRes_' + i);
-          resEl.textContent = ok ? 'সঠিক!' : 'ভুল';
+          resEl.textContent = ok ? 'Correct!' : 'Wrong';
           resEl.className = ok ? 'text-xs font-bold text-emerald-700 ml-1' : 'text-xs font-bold text-red-600 ml-1';
           updateScore();
         });
@@ -561,7 +540,6 @@
       renderActiveLesson();
     }
 
-    // Event Listeners
     document.getElementById('levelFilter').addEventListener('change', renderLessonChips);
     document.getElementById('togglePic').addEventListener('click', () => { flags.showPic = !flags.showPic; renderActiveLesson(); });
     document.getElementById('togglePron').addEventListener('click', () => { flags.showPron = !flags.showPron; renderActiveLesson(); });
@@ -573,7 +551,7 @@
         const ok = inp.value.trim().toLowerCase() === inp.dataset.ans.trim().toLowerCase();
         clozeScores[i] = ok;
         const el = document.getElementById('clozeRes_' + i);
-        el.textContent = ok ? 'সঠিক ✓' : `সঠিক: ${inp.dataset.ans}`;
+        el.textContent = ok ? 'Correct ✓' : `Answer: ${inp.dataset.ans}`;
         el.className = ok ? 'text-xs font-bold text-emerald-700 ml-2' : 'text-xs font-bold text-red-600 ml-2';
       });
       updateScore();
@@ -585,7 +563,7 @@
         const ok = inp.value.trim().toLowerCase() === inp.dataset.ans.trim().toLowerCase();
         fillScores[i] = ok;
         const el = document.getElementById('fillRes_' + i);
-        el.textContent = ok ? 'সঠিক ✓' : `সঠিক: ${inp.dataset.ans}`;
+        el.textContent = ok ? 'Correct ✓' : `Answer: ${inp.dataset.ans}`;
         el.className = ok ? 'text-xs font-bold text-emerald-700 shrink-0' : 'text-xs font-bold text-red-600 shrink-0';
       });
       updateScore();
@@ -597,33 +575,8 @@
       clozeScores = {};
       fillScores = {};
       renderActiveLesson();
-      showToast('সব অনুশীলন রিসেট হয়েছে!');
     });
 
-    document.getElementById('btnRefreshLessons').addEventListener('click', fetchCloudLessons);
-
-    document.getElementById('jsonImportInput').addEventListener('change', e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          const list = Array.isArray(parsed) ? parsed : (parsed.lessons || []);
-          if (!list.length) throw new Error('খালি ফাইল');
-          lessons = list;
-          activeIdx = 0;
-          setSyncBadge(`JSON লোড (${list.length})`, true);
-          renderAll();
-          showToast(`${list.length}টি লেসন JSON থেকে লোড হয়েছে!`);
-        } catch (err) {
-          showToast('সঠিক lessons.json ফাইল নয়!', true);
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    // Init
     fetchCloudLessons();
   </script>
 </body>
