@@ -1,1175 +1,630 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>English Spur Kids &amp; Teens Reading App</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Fredoka (Playful App Headings), Plus Jakarta Sans & Hind Siliguri -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
-            background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 35%, #f0f9ff 100%);
-            color: #0f172a;
-            -webkit-tap-highlight-color: transparent;
-        }
-        .app-heading {
-            font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
-            letter-spacing: 0.01em;
-        }
-        .bn-text {
-            font-family: 'Hind Siliguri', sans-serif;
-        }
-        .app-btn-3d {
-            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
-        }
-        .app-btn-3d:active {
-            transform: scale(0.96) translateY(2px);
-        }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 99px;
-        }
-        .cloze-input {
-            border: 2px dashed #6366f1;
-            background-color: #eef2ff;
-            padding: 3px 10px;
-            border-radius: 12px;
-            font-weight: 800;
-            color: #3730a3;
-            outline: none;
-            transition: all 0.2s;
-            min-width: 115px;
-            text-align: center;
-        }
-        .cloze-input:focus {
-            border-style: solid;
-            background-color: #ffffff;
-            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
-        }
-        .cloze-correct {
-            border: 2px solid #16a34a !important;
-            background-color: #dcfce7 !important;
-            color: #15803d !important;
-        }
-        .cloze-wrong {
-            border: 2px solid #dc2626 !important;
-            background-color: #fee2e2 !important;
-            color: #b91c1c !important;
-        }
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-6px); }
-        }
-        .float-mascot {
-            animation: floatSlow 3.5s ease-in-out infinite;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ইংলিশ রিডিং অ্যাপ — স্টুডেন্ট পোর্টাল</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      line-height: 1.7;
+      background-color: #f3f7f5;
+      color: #1f2937;
+    }
+    h1, h2, h3, h4 {
+      line-height: 1.25;
+    }
+    .font-en {
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e2e8e5;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 2px 10px rgba(6, 78, 59, 0.04);
+    }
+    .para-pron {
+      background: #fffbeb;
+      border-left: 4px solid #d97706;
+    }
+    .para-meaning {
+      background: #ecfdf5;
+      border-left: 4px solid #047857;
+    }
+    .cloze-input {
+      display: inline-block;
+      min-width: 76px;
+      border: 2px dashed #047857;
+      background: #ecfdf5;
+      color: #064e3b;
+      font-weight: 700;
+      text-align: center;
+      border-radius: 0.45rem;
+      padding: 0.1rem 0.5rem;
+      margin: 0 0.25rem;
+      outline: none;
+    }
+    .cloze-input:focus {
+      border-style: solid;
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+    .rearrange-chip {
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .rearrange-chip:hover {
+      transform: translateY(-1px);
+    }
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 60;
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col pb-20 sm:pb-0">
+<body class="min-h-screen flex flex-col">
 
-    <!-- ========================================================= -->
-    <!-- APP TOP BAR (Sticky Glassmorphic Header + Frozen Nav)     -->
-    <!-- ========================================================= -->
-    <header class="bg-white/95 backdrop-blur-lg border-b border-indigo-100 sticky top-0 z-40 shadow-sm">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-18 py-2 flex items-center justify-between gap-3">
-            <!-- Brand Logo & App Title -->
-            <div class="flex items-center gap-3 cursor-pointer min-w-0" onclick="closeReadingModal()">
-                <div class="relative shrink-0">
-                    <img src="logo.png" alt="English Spur Logo" onerror="this.onerror=null; this.src='https://placehold.co/96x96/4f46e5/ffffff?text=ES';" class="w-11 h-11 rounded-2xl object-contain bg-white border-2 border-indigo-100 p-1 shadow-sm">
-                    <span id="cloud-status-dot" class="w-3 h-3 rounded-full bg-amber-400 border-2 border-white absolute -bottom-0.5 -right-0.5 animate-pulse" title="Sync Status"></span>
-                </div>
-                <div class="min-w-0">
-                    <h1 class="app-heading text-base sm:text-xl font-bold text-slate-900 leading-tight truncate">
-                        English Spur <span class="text-indigo-600">Readers</span>
-                    </h1>
-                    <p id="cloud-status-text" class="text-[11px] sm:text-xs font-semibold text-slate-500 truncate">
-                        Connecting to Story Library...
-                    </p>
-                </div>
-            </div>
-
-            <!-- Student Star Rewards & Completed Counter Pill -->
-            <div class="flex items-center gap-2 shrink-0">
-                <div class="flex items-center gap-2 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 px-3 py-1.5 rounded-2xl shadow-2xs" title="Your Completed Stories & Stars">
-                    <span class="w-7 h-7 rounded-xl bg-amber-400 text-white flex items-center justify-center shadow-2xs text-xs">
-                        <i class="fa-solid fa-star"></i>
-                    </span>
-                    <div class="leading-none">
-                        <div class="text-xs sm:text-sm font-extrabold text-amber-900"><span id="student-stars-count">0</span> Stars</div>
-                        <div class="text-[10px] font-bold text-amber-700"><span id="student-done-count">0</span> Done</div>
-                    </div>
-                </div>
-            </div>
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-md sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 text-lg shrink-0">
+          <i class="fa-solid fa-graduation-cap"></i>
         </div>
-
-        <!-- FROZEN READER ACTION BAR (Merged inside sticky header when reading a story) -->
-        <div id="frozen-reader-bar" class="hidden border-t border-indigo-100 bg-indigo-50/95 backdrop-blur-md">
-            <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
-                <button onclick="closeReadingModal()" class="app-btn-3d px-3 sm:px-4 py-1.5 rounded-2xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-2xs shrink-0">
-                    <i class="fa-solid fa-chevron-left"></i>
-                    <span>All Stories</span>
-                </button>
-
-                <!-- Quick Section Jump Pills -->
-                <div class="flex items-center gap-1 bg-white/95 p-1 rounded-2xl border border-indigo-100 shadow-2xs overflow-x-auto no-scrollbar">
-                    <button onclick="scrollToSection('sec-story')" class="px-2.5 sm:px-3 py-1 rounded-xl hover:bg-indigo-50 text-indigo-700 font-extrabold text-xs whitespace-nowrap transition">📖 Story</button>
-                    <button onclick="scrollToSection('sec-vocab')" class="px-2.5 sm:px-3 py-1 rounded-xl hover:bg-indigo-50 text-slate-700 font-extrabold text-xs whitespace-nowrap transition">🔤 Words</button>
-                    <button onclick="scrollToSection('sec-qa')" class="px-2.5 sm:px-3 py-1 rounded-xl hover:bg-indigo-50 text-slate-700 font-extrabold text-xs whitespace-nowrap transition">❓ Q&amp;A</button>
-                    <button onclick="scrollToSection('sec-cloze')" class="px-2.5 sm:px-3 py-1 rounded-xl hover:bg-indigo-50 text-slate-700 font-extrabold text-xs whitespace-nowrap transition">🧩 Quiz</button>
-                </div>
-
-                <!-- Font Size & Earn Star -->
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <div class="hidden sm:flex items-center bg-white rounded-2xl p-0.5 border border-slate-200 shadow-2xs">
-                        <button onclick="adjustPassageFontSize(-1)" class="px-2.5 py-1 rounded-xl hover:bg-slate-100 text-xs font-extrabold text-slate-700 transition">A-</button>
-                        <button onclick="adjustPassageFontSize(1)" class="px-2.5 py-1 rounded-xl hover:bg-slate-100 text-xs font-extrabold text-slate-700 transition">A+</button>
-                    </div>
-                    <button id="mark-complete-btn" onclick="toggleCurrentPassageComplete()" class="app-btn-3d px-3 sm:px-3.5 py-1.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-2xs">
-                        <i class="fa-regular fa-star" id="mark-complete-icon"></i>
-                        <span id="mark-complete-text">Earn Star</span>
-                    </button>
-                </div>
-            </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">ইংলিশ রিডিং প্র্যাকটিস অ্যাপ</h1>
+          <p class="text-xs text-emerald-200">পড়ুন, শুনুন এবং অনুশীলন করুন — সহজ বাংলা উচ্চারণ ও মানে সহ</p>
         </div>
-    </header>
+      </div>
 
-    <!-- Custom Notification Toast -->
-    <div id="toast-container" class="fixed bottom-24 sm:bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-    <!-- MAIN APP SCREEN CONTAINER -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7">
-
-        <!-- ========================================================= -->
-        <!-- SCREEN 1: HOME LIBRARY & VISUAL LEVEL CARDS               -->
-        <!-- ========================================================= -->
-        <section id="portal-view" class="space-y-6">
-
-            <!-- Playful App Hero Banner with Custom SVG Mascot -->
-            <div class="bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
-                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <div class="max-w-xl space-y-2.5">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1 bg-white/15 backdrop-blur-md rounded-full text-xs font-extrabold border border-white/25">
-                            <span>✨ English Spur Online Training Academy</span>
-                        </div>
-                        <h2 class="app-heading text-2xl sm:text-4xl font-bold leading-tight">
-                            Pick a Story &amp; Start Your Reading Adventure!
-                        </h2>
-                        <p class="text-indigo-100 text-sm sm:text-base bn-text leading-relaxed">
-                            গল্প পড়ো, সঠিক উচ্চারণ শোনো, বাংলা অর্থ শেখো এবং মজার কুইজ খেলে স্টার জিতে নাও!
-                        </p>
-                        <div class="pt-1 flex flex-wrap items-center gap-2.5">
-                            <button onclick="openRandomStory()" class="app-btn-3d px-4 py-2.5 rounded-2xl bg-amber-300 hover:bg-amber-400 text-indigo-950 font-extrabold text-xs sm:text-sm shadow-md flex items-center gap-2">
-                                <i class="fa-solid fa-shuffle"></i>
-                                <span>Surprise Me a Story!</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Custom Inline SVG Owl Reading Mascot -->
-                    <div class="hidden sm:flex items-center justify-center shrink-0 float-mascot">
-                        <svg width="140" height="140" viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                            <circle cx="80" cy="80" r="72" fill="white" fill-opacity="0.14"/>
-                            <circle cx="80" cy="80" r="56" fill="white" fill-opacity="0.18"/>
-                            <ellipse cx="80" cy="92" rx="38" ry="42" fill="#FBBF24"/>
-                            <ellipse cx="80" cy="98" rx="26" ry="28" fill="#FEF3C7"/>
-                            <path d="M46 66L54 44L68 58Z" fill="#F59E0B"/>
-                            <path d="M114 66L106 44L92 58Z" fill="#F59E0B"/>
-                            <circle cx="66" cy="76" r="13" fill="white"/>
-                            <circle cx="94" cy="76" r="13" fill="white"/>
-                            <circle cx="68" cy="76" r="6" fill="#1E1B4B"/>
-                            <circle cx="92" cy="76" r="6" fill="#1E1B4B"/>
-                            <circle cx="70" cy="74" r="2" fill="white"/>
-                            <circle cx="94" cy="74" r="2" fill="white"/>
-                            <path d="M75 86L85 86L80 94Z" fill="#EA580C"/>
-                            <path d="M44 106L80 116L116 106V132L80 142L44 132V106Z" fill="#38BDF8"/>
-                            <path d="M80 116L116 106V132L80 142V116Z" fill="#0284C7"/>
-                            <path d="M48 109L80 118L112 109" stroke="white" stroke-width="3" stroke-linecap="round"/>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Visual App Level Cards (Tactile Category Selectors) -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="age-filter-tabs">
-                <!-- Card 1: All Stories -->
-                <button onclick="setAgeFilter('ALL')" data-age="ALL" class="age-tab app-btn-3d text-left p-4 rounded-3xl bg-indigo-600 text-white border-2 border-indigo-600 shadow-md flex items-center gap-3.5 transition">
-                    <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl shrink-0">
-                        📚
-                    </div>
-                    <div class="min-w-0">
-                        <div class="app-heading text-sm sm:text-base font-bold truncate">All Stories</div>
-                        <div class="text-xs font-bold opacity-90"><span id="count-all">0</span> Passages</div>
-                    </div>
-                </button>
-
-                <!-- Card 2: Ages 6-9 -->
-                <button onclick="setAgeFilter('6–9 Years (Beginner)')" data-age="6–9 Years (Beginner)" class="age-tab app-btn-3d text-left p-4 rounded-3xl bg-white hover:bg-amber-50/70 text-slate-800 border-2 border-amber-200/80 shadow-sm flex items-center gap-3.5 transition">
-                    <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl shrink-0">
-                        🧸
-                    </div>
-                    <div class="min-w-0">
-                        <div class="app-heading text-sm sm:text-base font-bold text-slate-900 truncate">Ages 6–9</div>
-                        <div class="text-xs font-bold text-amber-700">Kids • <span id="count-6-9">0</span></div>
-                    </div>
-                </button>
-
-                <!-- Card 3: Ages 10-13 -->
-                <button onclick="setAgeFilter('10–13 Years (Intermediate)')" data-age="10–13 Years (Intermediate)" class="age-tab app-btn-3d text-left p-4 rounded-3xl bg-white hover:bg-sky-50/70 text-slate-800 border-2 border-sky-200/80 shadow-sm flex items-center gap-3.5 transition">
-                    <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-600 flex items-center justify-center text-2xl shrink-0">
-                        🚀
-                    </div>
-                    <div class="min-w-0">
-                        <div class="app-heading text-sm sm:text-base font-bold text-slate-900 truncate">Ages 10–13</div>
-                        <div class="text-xs font-bold text-sky-700">Juniors • <span id="count-10-13">0</span></div>
-                    </div>
-                </button>
-
-                <!-- Card 4: Ages 14-18 -->
-                <button onclick="setAgeFilter('14–18 Years (Advanced)')" data-age="14–18 Years (Advanced)" class="age-tab app-btn-3d text-left p-4 rounded-3xl bg-white hover:bg-purple-50/70 text-slate-800 border-2 border-purple-200/80 shadow-sm flex items-center gap-3.5 transition">
-                    <div class="w-12 h-12 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center text-2xl shrink-0">
-                        🎓
-                    </div>
-                    <div class="min-w-0">
-                        <div class="app-heading text-sm sm:text-base font-bold text-slate-900 truncate">Ages 14–18</div>
-                        <div class="text-xs font-bold text-purple-700">Teens • <span id="count-14-18">0</span></div>
-                    </div>
-                </button>
-            </div>
-
-            <!-- App Search & Filter Bar -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3.5 rounded-3xl border border-slate-200/80 shadow-sm">
-                <div class="relative flex-1">
-                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-indigo-400 text-sm"></i>
-                    <input type="text" id="portal-search" oninput="renderPortalCards()" placeholder="Search story title, animal, topic, or #number..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button id="filter-completed-btn" onclick="toggleCompletedFilter()" class="app-btn-3d px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition">
-                        <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                        <span>Completed Only</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Loading Skeleton -->
-            <div id="portal-loading-state" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div class="bg-white rounded-3xl border border-slate-200 p-4 animate-pulse space-y-4">
-                    <div class="h-44 bg-slate-200 rounded-2xl"></div>
-                    <div class="h-5 bg-slate-200 rounded-xl w-3/4"></div>
-                    <div class="h-14 bg-slate-100 rounded-xl"></div>
-                </div>
-                <div class="bg-white rounded-3xl border border-slate-200 p-4 animate-pulse space-y-4 hidden sm:block">
-                    <div class="h-44 bg-slate-200 rounded-2xl"></div>
-                    <div class="h-5 bg-slate-200 rounded-xl w-3/4"></div>
-                    <div class="h-14 bg-slate-100 rounded-xl"></div>
-                </div>
-                <div class="bg-white rounded-3xl border border-slate-200 p-4 animate-pulse space-y-4 hidden lg:block">
-                    <div class="h-44 bg-slate-200 rounded-2xl"></div>
-                    <div class="h-5 bg-slate-200 rounded-xl w-3/4"></div>
-                    <div class="h-14 bg-slate-100 rounded-xl"></div>
-                </div>
-            </div>
-
-            <!-- Story Cards Grid -->
-            <div id="passages-grid" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-
-            <!-- Empty State -->
-            <div id="portal-empty-state" class="hidden text-center py-16 bg-white rounded-3xl border-2 border-dashed border-indigo-200 px-4">
-                <div class="w-16 h-16 bg-indigo-50 text-indigo-500 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-3">
-                    🔍
-                </div>
-                <h3 class="app-heading text-xl font-bold text-slate-800">No Stories Found Here!</h3>
-                <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">Tap <strong>All Stories</strong> above or clear your search box to see all available reading passages.</p>
-            </div>
-        </section>
-
-        <!-- ========================================================= -->
-        <!-- SCREEN 2: INTERACTIVE APP STORY READER & PRACTICE         -->
-        <!-- ========================================================= -->
-        <section id="reading-detail-view" class="hidden space-y-6">
-
-            <!-- STEP 1: ILLUSTRATED STORY & AUDIO PLAYER CARD -->
-            <article id="sec-story" class="scroll-mt-32 bg-white rounded-3xl border-2 border-slate-200/80 shadow-sm overflow-hidden">
-                <div class="grid grid-cols-1 lg:grid-cols-12">
-                    <!-- Story Picture Column -->
-                    <div class="lg:col-span-5 bg-gradient-to-br from-indigo-50 via-sky-50 to-amber-50 flex items-center justify-center p-5 sm:p-6 border-b lg:border-b-0 lg:border-r border-slate-100">
-                        <img id="detail-image" src="" alt="Story Picture" class="w-full max-h-80 object-cover rounded-2xl shadow-md border-4 border-white">
-                    </div>
-
-                    <!-- Story Text & Audio Controls Column -->
-                    <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-4">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span id="detail-number" class="app-heading px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-2xs"></span>
-                            <span id="detail-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold"></span>
-                            <span id="detail-category" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700"></span>
-                        </div>
-
-                        <h2 id="detail-title" class="app-heading text-2xl sm:text-3xl font-bold text-slate-900 leading-tight"></h2>
-
-                        <!-- Teacher Recorded Audio Player (Shown when uploaded) -->
-                        <div id="detail-teacher-audio-box" class="hidden p-4 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-200 space-y-2">
-                            <div class="flex items-center gap-2 text-xs font-extrabold text-emerald-900">
-                                <span class="w-7 h-7 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-2xs">
-                                    <i class="fa-solid fa-headphones"></i>
-                                </span>
-                                <span>🎧 Teacher's Voice Recording (শিক্ষকের কণ্ঠে গল্পটি শোনো)</span>
-                            </div>
-                            <audio id="detail-teacher-audio" controls class="w-full h-10"></audio>
-                        </div>
-
-                        <!-- Interactive AI Read-Aloud Pill Buttons -->
-                        <div class="flex flex-wrap items-center gap-2 pt-1">
-                            <button onclick="speakPassage(0.75)" class="app-btn-3d px-4 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-2xs">
-                                <span>🐢</span>
-                                <span>Slow Read (0.75x)</span>
-                            </button>
-                            <button onclick="speakPassage(1.0)" class="app-btn-3d px-4 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-sm">
-                                <span>🔊</span>
-                                <span>Normal Read (1.0x)</span>
-                            </button>
-                            <button id="tts-pause-btn" onclick="togglePauseSpeech()" class="hidden app-btn-3d px-3.5 py-2 rounded-2xl bg-sky-500 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
-                                <i class="fa-solid fa-pause" id="tts-pause-icon"></i>
-                                <span id="tts-pause-label">Pause</span>
-                            </button>
-                            <button id="tts-stop-btn" onclick="stopSpeech()" class="hidden app-btn-3d px-3.5 py-2 rounded-2xl bg-rose-500 text-white font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
-                                <i class="fa-solid fa-stop"></i>
-                                <span>Stop</span>
-                            </button>
-                        </div>
-
-                        <!-- Main Reading Paragraphs -->
-                        <div id="detail-passage-text" class="text-slate-800 text-lg leading-relaxed space-y-4 pt-2 border-t border-slate-100 transition-all"></div>
-
-                        <!-- Full Passage Bengali Pronunciation Guide (Show/Hide Mode) -->
-                        <div id="detail-pronunciation-box" class="hidden pt-2">
-                            <button type="button" onclick="togglePassagePronunciation()" class="app-btn-3d w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-900 border-2 border-amber-200 font-extrabold text-xs sm:text-sm flex items-center justify-between sm:justify-start gap-2 transition">
-                                <span class="flex items-center gap-2">
-                                    <i id="pron-eye-icon" class="fa-solid fa-eye text-amber-600"></i>
-                                    <span id="pron-toggle-label">সম্পূর্ণ গল্পের বাংলা উচ্চারণ দেখো (Show Pronunciation)</span>
-                                </span>
-                                <i id="pron-toggle-chevron" class="fa-solid fa-chevron-down text-xs transition-transform"></i>
-                            </button>
-                            <div id="detail-pronunciation-content" class="hidden mt-3 p-4 sm:p-5 rounded-2xl bg-amber-50/80 border-2 border-amber-200/80 text-amber-950 text-base sm:text-lg leading-relaxed bn-text space-y-3"></div>
-                        </div>
-                    </div>
-                </div>
-            </article>
-
-            <!-- STEP 2: INTERACTIVE VOCABULARY FLASHCARDS -->
-            <div id="sec-vocab" class="scroll-mt-32 bg-white rounded-3xl border-2 border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
-                            🔤
-                        </div>
-                        <div>
-                            <h3 class="app-heading text-xl sm:text-2xl font-bold text-slate-900">Word Meanings &amp; Pronunciation</h3>
-                            <p class="text-xs sm:text-sm text-slate-500 bn-text">যেকোনো শব্দের পাশের স্পিকার বাটনে ক্লিক করে সঠিক উচ্চারণ শোনো</p>
-                        </div>
-                    </div>
-                    <!-- Show / Hide Bengali Pronunciation Toggle for Word Cards -->
-                    <button type="button" id="toggle-vocab-pron-btn" onclick="toggleVocabPronunciations()" class="app-btn-3d px-4 py-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-extrabold flex items-center gap-1.5 shadow-2xs">
-                        <i id="vocab-pron-eye-icon" class="fa-solid fa-eye-slash"></i>
-                        <span id="vocab-pron-toggle-label">Hide উচ্চারণ</span>
-                    </button>
-                </div>
-
-                <!-- Interactive Word Flashcards Grid -->
-                <div id="detail-vocab-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
-            </div>
-
-            <!-- STEP 3: COMPREHENSION Q&A CARDS -->
-            <div id="sec-qa" class="scroll-mt-32 bg-white rounded-3xl border-2 border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center text-2xl shrink-0">
-                            ❓
-                        </div>
-                        <div>
-                            <h3 class="app-heading text-xl sm:text-2xl font-bold text-slate-900">Story Questions &amp; Answers</h3>
-                            <p class="text-xs sm:text-sm text-slate-500 bn-text">আগে নিজে উত্তর বলার চেষ্টা করো, তারপর উত্তর মিলিয়ে নাও</p>
-                        </div>
-                    </div>
-                    <button id="toggle-all-qa-btn" onclick="toggleAllQaAnswers()" class="app-btn-3d px-4 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-800 text-xs font-extrabold transition">
-                        Show All Answers
-                    </button>
-                </div>
-
-                <div id="detail-qa-list" class="space-y-3.5"></div>
-            </div>
-
-            <!-- STEP 4: INTERACTIVE CLOZE GAME (FILL IN THE BLANKS) -->
-            <div id="sec-cloze" class="scroll-mt-32 bg-white rounded-3xl border-2 border-indigo-200 shadow-sm p-6 sm:p-8 space-y-5">
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-2xl shrink-0">
-                            🧩
-                        </div>
-                        <div>
-                            <h3 class="app-heading text-xl sm:text-2xl font-bold text-slate-900">Fill-in-the-Blanks Quiz</h3>
-                            <p class="text-xs sm:text-sm text-slate-500 bn-text">Word Bank থেকে সঠিক শব্দ বসিয়ে নিজের স্কোর চেক করো!</p>
-                        </div>
-                    </div>
-                    <div id="cloze-word-bank" class="flex flex-wrap items-center gap-1.5 bg-indigo-50 border border-indigo-200 px-3.5 py-2 rounded-2xl"></div>
-                </div>
-
-                <div id="detail-cloze-container" class="p-5 sm:p-6 bg-slate-50 rounded-2xl border border-slate-200 text-slate-800 text-base sm:text-lg leading-loose"></div>
-
-                <div class="flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center gap-3">
-                        <button onclick="checkClozeAnswers()" class="app-btn-3d px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold text-sm shadow-md flex items-center gap-2">
-                            <i class="fa-solid fa-trophy"></i>
-                            <span>Check My Score</span>
-                        </button>
-                        <button onclick="resetClozeAnswers()" class="app-btn-3d px-4 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
-                            Reset
-                        </button>
-                    </div>
-                    <div id="cloze-score-badge" class="hidden px-4 py-2.5 rounded-2xl font-extrabold text-sm"></div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Mobile Bottom App Navigation Bar -->
-    <nav class="sm:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-lg border-t border-indigo-100 z-40 px-4 py-2 flex items-center justify-around shadow-lg">
-        <button onclick="closeReadingModal(); setAgeFilter('ALL');" class="flex flex-col items-center gap-0.5 text-indigo-600 font-extrabold text-[11px]">
-            <i class="fa-solid fa-house text-base"></i>
-            <span>Home</span>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="syncStatus" class="text-xs px-2.5 py-1.5 rounded-lg bg-emerald-900 border border-emerald-700 text-emerald-200 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-notch fa-spin text-amber-300"></i> <span>লোড হচ্ছে...</span>
+        </span>
+        <label for="jsonImportInput" class="cursor-pointer px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-medium flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-file-import"></i> <span>JSON ইমপোর্ট</span>
+          <input id="jsonImportInput" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="btnRefreshLessons" type="button" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-emerald-950 font-semibold text-xs flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-arrows-rotate"></i> <span>রিফ্রেশ</span>
         </button>
-        <button onclick="openRandomStory()" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-indigo-600 font-extrabold text-[11px]">
-            <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
-            <span>Surprise</span>
-        </button>
-        <button onclick="closeReadingModal(); toggleCompletedFilter();" class="flex flex-col items-center gap-0.5 text-slate-600 hover:text-amber-600 font-extrabold text-[11px]">
-            <i class="fa-solid fa-star text-base text-amber-500"></i>
-            <span>My Stars</span>
-        </button>
-    </nav>
-
- <footer class="bg-white border-t border-indigo-100 mt-6 py-3 px-4 sm:px-6">
-    <div class="max-w-5xl mx-auto text-center space-y-0.5">
-        <p class="text-[11px] font-semibold text-slate-600 leading-tight">
-            Curated by Shovan Kapri
-        </p>
-        <p class="text-[10px] text-slate-400 font-medium leading-tight">
-            &copy; 2026 English Spur Online Training Academy. All rights reserved.
-        </p>
+      </div>
     </div>
-</footer>
-    <!-- ========================================================= -->
-    <!-- FIREBASE LIVE SYNC & STUDENT APP LOGIC (v10.12.2)         -->
-    <!-- ========================================================= -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import {
-            getFirestore,
-            collection,
-            onSnapshot,
-            query,
-            orderBy
-        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  </header>
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCnYiWpRov5P75hAN5qbZmhan-zxoB-HzU",
-            authDomain: "lucky-draw-e6fe8.firebaseapp.com",
-            projectId: "lucky-draw-e6fe8",
-            storageBucket: "lucky-draw-e6fe8.firebasestorage.app",
-            messagingSenderId: "644250546642",
-            appId: "1:644250546642:web:7b4128ac7c5bf16a61980b"
-        };
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 flex-1 space-y-6">
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const PASSAGES_COLLECTION = "reading_passages";
+    <!-- Lesson Selector Bar -->
+    <section class="card py-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="font-bold text-emerald-950 flex items-center gap-2">
+          <i class="fa-solid fa-book-open text-emerald-700"></i> লেসন বেছে নিন (<span id="lessonCount">0</span>)
+        </h2>
+        <select id="levelFilter" class="text-xs px-3 py-1.5 rounded-lg border border-gray-300 bg-white outline-none">
+          <option value="ALL">সব লেভেল</option>
+          <option value="Beginner (Level 1)">Beginner (Level 1)</option>
+          <option value="Elementary (Level 2)">Elementary (Level 2)</option>
+          <option value="Intermediate (Level 3)">Intermediate (Level 3)</option>
+        </select>
+      </div>
+      <div id="lessonChips" class="flex flex-wrap gap-2"></div>
+    </section>
 
-        const SAMPLE_PASSAGES = [
-            {
-                docId: "sample-1",
-                passageNumber: 1,
-                title: "Pip the Curious Little Squirrel",
-                ageGroup: "6–9 Years (Beginner)",
-                category: "Animal Fable",
-                image: "https://placehold.co/600x400/fef3c7/b45309?text=Pip+the+Little+Squirrel",
-                text: "Pip was a tiny brown squirrel who lived in a tall oak tree. Every morning, Pip woke up early to look for sweet acorns in the green forest. One sunny day, he found a shiny red apple near a clear stream. Instead of eating it all alone, Pip shared the juicy apple with his best friend, Bella the bluebird. Both friends smiled and sang a happy song together.",
-                passagePronunciation: "পিপ ওয়াজ আ টাইনি ব্রাউন স্কুইরেল হু লিভড ইন আ টল ওক ট্রি। এভরি মর্নিং, পিপ ওক আপ আর্লি টু লুক ফর সুইট এইকর্নস ইন দ্য গ্রিন ফরেস্ট। ওয়ান সানি ডে, হি ফাউন্ড আ শাইনি রেড অ্যাপল নিয়ার আ ক্লিয়ার স্ট্রিম। ইনস্টেড অফ ইটিং ইট অল অ্যালোন, পিপ শেয়ার্ড দ্য জুসি অ্যাপল উইথ হিস বেস্ট ফ্রেন্ড, বেলা দ্য ব্লুবার্ড। বোথ ফ্রেন্ডস স্মাইল্ড অ্যান্ড স্যাং আ হ্যাপি সং টুগেদার।",
-                vocab: [
-                    { word: "Squirrel", pron: "স্কুইরেল", meaning: "কাঠবিড়ালি" },
-                    { word: "Curious", pron: "কিউরিয়াস", meaning: "কৌতূহলী" },
-                    { word: "Acorn", pron: "এইকর্ন", meaning: "ওক গাছের ফল" },
-                    { word: "Stream", pron: "স্ট্রিম", meaning: "ছোট নদী বা ঝর্ণা" },
-                    { word: "Shared", pron: "শেয়ার্ড", meaning: "ভাগ করে নিল" }
-                ],
-                qa: [
-                    { q: "Where did Pip the squirrel live?", a: "Pip lived in a tall oak tree." },
-                    { q: "What did Pip find near the clear stream?", a: "He found a shiny red apple near the clear stream." },
-                    { q: "Who was Pip's best friend?", a: "Bella the bluebird was Pip's best friend." }
-                ],
-                clozeText: "Pip was a tiny brown ___1___ who lived in a tall oak tree. One sunny day, he found a shiny red ___2___ near a clear stream. He ___3___ the juicy apple with his best friend Bella.",
-                clozeAnswers: { "1": "squirrel", "2": "apple", "3": "shared" }
-            },
-            {
-                docId: "sample-2",
-                passageNumber: 2,
-                title: "The Mystery of the Whispering Cave",
-                ageGroup: "10–13 Years (Intermediate)",
-                category: "Adventure",
-                image: "https://placehold.co/600x400/e0e7ff/3730a3?text=The+Whispering+Cave",
-                text: "During their summer vacation in Darjeeling, Aarav and his sister Meera discovered a hidden trail behind an old tea garden. At the end of the path stood a dark rocky cave. Whenever the wind blew through the pine trees, the cave made a soft whistling sound, almost like someone was whispering a secret. With a bright flashlight in hand, they stepped inside and found ancient carvings of birds and mountains on the stone walls.",
-                passagePronunciation: "ডিউরিং দেয়ার সামার ভ্যাকেশন ইন দার্জিলিং, আরভ অ্যান্ড হিস সিস্টার মীরা ডিসকভার্ড আ হিডেন ট্রেইল বিহাইন্ড অ্যান ওল্ড টি গার্ডেন। অ্যাট দ্য এন্ড অফ দ্য পাথ স্টুড আ ডার্ক রকি কেভ। হোয়েনেভার দ্য উইন্ড ব্লু থ্রু দ্য পাইন ট্রিজ, দ্য কেভ মেইড আ সফট হুইসলিং সাউন্ড, অলমোস্ট লাইক সামওয়ান ওয়াজ হুইসপারিং আ সিক্রেট। উইথ আ ব্রাইট ফ্ল্যাশলাইট ইন হ্যান্ড, দে স্টেপড ইনসাইড অ্যান্ড ফাউন্ড এইনশেন্ট কার্ভিংস অফ বার্ডস অ্যান্ড মাউন্টেনস অন দ্য স্টোন ওয়ালস।",
-                vocab: [
-                    { word: "Vacation", pron: "ভ্যাকেশন", meaning: "ছুটি" },
-                    { word: "Discovered", pron: "ডিসকভার্ড", meaning: "আবিষ্কার করল" },
-                    { word: "Whispering", pron: "হুইসপারিং", meaning: "ফিসফিস করে কথা বলা" },
-                    { word: "Ancient", pron: "এইনশেন্ট", meaning: "প্রাচীন" },
-                    { word: "Carvings", pron: "কার্ভিংস", meaning: "পাথরে খোদাই করা নকশা" }
-                ],
-                qa: [
-                    { q: "Where did Aarav and Meera go for their summer vacation?", a: "They went to Darjeeling for their summer vacation." },
-                    { q: "Why did the cave make a whistling sound?", a: "The cave made a whistling sound whenever the wind blew through the pine trees." },
-                    { q: "What did they see inside the cave walls?", a: "They saw ancient carvings of birds and mountains on the stone walls." }
-                ],
-                clozeText: "Aarav and Meera ___1___ a hidden trail behind an old tea garden. Whenever the wind blew, the cave made a soft ___2___ sound. Inside, they found ___3___ carvings on the stone walls.",
-                clozeAnswers: { "1": "discovered", "2": "whistling", "3": "ancient" }
-            },
-            {
-                docId: "sample-3",
-                passageNumber: 3,
-                title: "The Power of Consistency in Learning",
-                ageGroup: "14–18 Years (Advanced)",
-                category: "Self-Growth",
-                image: "https://placehold.co/600x400/dcfce7/166534?text=Power+of+Consistency",
-                text: "Many students believe that mastering a new language or skill requires hours of exhausting study every single day. However, cognitive science proves that short, consistent practice is far more effective than occasional bursts of intense effort. When you dedicate just twenty minutes daily to reading aloud and expanding your vocabulary, your brain forms stronger neural connections. Over months, this disciplined habit transforms hesitation into effortless fluency and lasting confidence.",
-                passagePronunciation: "মেনি স্টুডেন্টস বিলিভ দ্যাট মাস্টারিং আ নিউ ল্যাঙ্গুয়েজ অর স্কিল রিকোয়ার্স আওয়ার্স অফ এগজস্টিং স্টাডি এভরি সিঙ্গেল ডে। হাউএভার, কগনিটিভ সায়েন্স প্রুভস দ্যাট শর্ট, কনসিসটেন্ট প্র্যাকটিস ইস ফার মোর ইফেক্টিভ দ্যান অকেশনাল বার্স্টস অফ ইনটেন্স এফর্ট। হোয়েন ইউ ডেডিকেট জাস্ট টোয়েন্টি মিনিটস ডেইলি টু রিডিং অ্যালাউড অ্যান্ড এক্সপ্যান্ডিং ইয়োর ভোকাবুলারি, ইয়োর ব্রেইন ফর্মস স্ট্রংগার নিউরাল কানেকশনস। ওভার মান্থস, দিস ডিসিপ্লিন্ড হ্যাবিট ট্রান্সফর্মস হেজিটেশন ইনটু এফর্টলেস ফ্লুয়েন্সি অ্যান্ড লাস্টিং কনফিডেন্স।",
-                vocab: [
-                    { word: "Consistency", pron: "কনসিসটেন্সি", meaning: "ধারাবাহিকতা" },
-                    { word: "Exhausting", pron: "এগজস্টিং", meaning: "ক্লান্তিকর" },
-                    { word: "Occasional", pron: "অকেশনাল", meaning: "মাঝেমধ্যে ঘটে এমন" },
-                    { word: "Disciplined", pron: "ডিসিপ্লিন্ড", meaning: "শৃঙ্খলাবদ্ধ" },
-                    { word: "Hesitation", pron: "হেজিটেশন", meaning: "দ্বিধা বা জড়তা" }
-                ],
-                qa: [
-                    { q: "What does cognitive science prove about effective learning?", a: "Cognitive science proves that short, consistent practice is far more effective than occasional bursts of intense effort." },
-                    { q: "How much daily practice is suggested in the passage?", a: "Dedicating just twenty minutes daily to reading aloud and learning vocabulary is suggested." },
-                    { q: "How does a disciplined habit help a learner over time?", a: "It transforms hesitation into effortless fluency and lasting confidence." }
-                ],
-                clozeText: "Short, ___1___ practice is far more effective than occasional intense effort. Dedicating twenty minutes daily helps your brain form stronger neural connections and transforms ___2___ into effortless ___3___.",
-                clozeAnswers: { "1": "consistent", "2": "hesitation", "3": "fluency" }
-            }
-        ];
+    <!-- Active Lesson Header + Show/Hide Toggles -->
+    <section class="card py-4 bg-emerald-900 text-white border-emerald-800 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span id="activeLevelBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-400 text-emerald-950"></span>
+          <h2 id="activeLessonTitle" class="text-lg sm:text-xl font-bold font-en"></h2>
+        </div>
+        <p class="text-xs text-emerald-200 mt-0.5">নিচের বাটনগুলো চাপ দিয়ে ছবি, বাংলা উচ্চারণ ও বাংলা মানে Show / Hide করুন</p>
+      </div>
 
-        let passages = [];
-        let currentAgeFilter = 'ALL';
-        let showCompletedOnly = false;
-        let activePassage = null;
-        let passageFontSizePx = 18;
-        let allQaRevealed = false;
-        let showVocabPron = true;
-        let completedIds = JSON.parse(localStorage.getItem('es_completed_passages') || '[]');
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="togglePic" type="button" class="px-3.5 py-2 rounded-lg bg-white text-emerald-900 font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-image"></i> <span>ছবি: Show</span>
+        </button>
+        <button id="togglePron" type="button" class="px-3.5 py-2 rounded-lg bg-amber-400 text-emerald-950 font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-volume-high"></i> <span>উচ্চারণ: Show</span>
+        </button>
+        <button id="toggleMeaning" type="button" class="px-3.5 py-2 rounded-lg bg-white text-emerald-900 font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-language"></i> <span>বাংলা মানে: Show</span>
+        </button>
+      </div>
+    </section>
 
-        function updateStarUI() {
-            const count = completedIds.length;
-            document.getElementById('student-done-count').textContent = count;
-            document.getElementById('student-stars-count').textContent = count * 5;
+    <!-- Story Image (Show/Hide) -->
+    <section id="pictureCard" class="card text-center">
+      <img id="lessonImageEl" alt="Story illustration" class="hidden mx-auto max-h-80 rounded-xl border border-gray-200 object-cover" />
+      <div id="lessonImagePlaceholder" class="py-10 px-4 rounded-xl bg-gradient-to-br from-emerald-50 to-amber-50 border border-dashed border-emerald-200 text-emerald-800">
+        <i class="fa-solid fa-school text-4xl text-emerald-600 mb-2"></i>
+        <p class="text-sm font-semibold">এই লেসনের জন্য এখনো কোনো ছবি যুক্ত করা হয়নি</p>
+      </div>
+    </section>
+
+    <!-- Audio Player (HTML5 <audio>, Google Meet Safe) -->
+    <section id="audioCard" class="hidden card py-4 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+        <i class="fa-solid fa-headphones"></i>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="text-xs font-bold text-emerald-900 mb-1">স্টোরি অডিও শুনুন</div>
+        <audio id="lessonAudioEl" controls class="w-full"></audio>
+      </div>
+    </section>
+
+    <!-- Whole Paragraph Reading Section -->
+    <section class="card space-y-4">
+      <h3 class="text-lg font-bold text-emerald-950 border-b border-gray-100 pb-2">
+        <i class="fa-solid fa-book-open-reader text-emerald-700 mr-1"></i> রিডিং কন্টেন্ট
+      </h3>
+
+      <div class="p-4 sm:p-5 rounded-xl bg-white border border-gray-200">
+        <div class="text-xs font-bold text-emerald-700 uppercase tracking-wide mb-2">English Story</div>
+        <p id="englishPara" class="text-lg sm:text-xl font-semibold text-emerald-950 font-en leading-relaxed"></p>
+      </div>
+
+      <div id="pronBox" class="para-pron p-4 sm:p-5 rounded-xl">
+        <div class="text-xs font-bold text-amber-800 mb-2"><i class="fa-solid fa-volume-high mr-1"></i> বাংলা উচ্চারণ</div>
+        <p id="pronPara" class="text-base sm:text-lg font-medium text-amber-950 leading-relaxed"></p>
+      </div>
+
+      <div id="meaningBox" class="para-meaning p-4 sm:p-5 rounded-xl">
+        <div class="text-xs font-bold text-emerald-800 mb-2"><i class="fa-solid fa-language mr-1"></i> বাংলা মানে</div>
+        <p id="meaningPara" class="text-base sm:text-lg font-medium text-emerald-950 leading-relaxed"></p>
+      </div>
+    </section>
+
+    <!-- Score Summary Bar -->
+    <section class="card py-3.5 bg-amber-50 border-amber-200 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-sm font-bold text-amber-950 flex items-center gap-2">
+        <i class="fa-solid fa-trophy text-amber-600"></i>
+        <span>আপনার অনুশীলনের স্কোর: <span id="scoreDisplay">0 / 0</span></span>
+      </div>
+      <button id="btnResetScore" type="button" class="text-xs px-3 py-1 rounded-lg bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 font-semibold transition">
+        <i class="fa-solid fa-rotate-left mr-1"></i> সব রিসেট করুন
+      </button>
+    </section>
+
+    <!-- Exercises Grid -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Q&A -->
+      <div class="card space-y-3">
+        <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-circle-question text-emerald-700"></i> প্রশ্ন ও উত্তর (Q&amp;A)</h3>
+        <div id="qaList" class="space-y-3"></div>
+      </div>
+
+      <!-- Cloze Box -->
+      <div class="card space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-box-open text-amber-600"></i> ক্লোজ টেস্ট (বক্সে উত্তর লিখুন)</h3>
+          <button id="btnCheckCloze" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-emerald-950 font-semibold transition">উত্তর যাচাই</button>
+        </div>
+        <div id="clozeList" class="space-y-3"></div>
+      </div>
+
+      <!-- Rearrange -->
+      <div class="card space-y-3">
+        <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-shuffle text-emerald-700"></i> রি-অ্যারেঞ্জ (শব্দে ট্যাপ করে বাক্য সাজান)</h3>
+        <div id="rearrangeList" class="space-y-4"></div>
+      </div>
+
+      <!-- Fill in the blanks -->
+      <div class="card space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-underline text-amber-600"></i> ফিল ইন দ্য ব্ল্যাঙ্কস</h3>
+          <button id="btnCheckFill" type="button" class="text-xs px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition">উত্তর যাচাই</button>
+        </div>
+        <div id="fillList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- True / False -->
+    <section class="card space-y-3">
+      <h3 class="font-bold text-emerald-950 flex items-center gap-2"><i class="fa-solid fa-scale-balanced text-emerald-700"></i> ট্রু / ফলস (True / False)</h3>
+      <div id="tfList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+  </main>
+
+  <footer class="text-center text-xs text-gray-500 py-5 border-t border-gray-200 bg-white">
+    ইংলিশ রিডিং প্র্যাকটিস পোর্টাল • নিরাপদ স্টুডেন্ট ভিউ (কোনো অ্যাডমিন বা API Key নেই)
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast bg-emerald-950 text-white px-4 py-2.5 rounded-xl shadow-lg border border-emerald-700 flex items-center gap-2 text-sm">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-amber-400"></i>
+    <span id="toastMsg">সম্পন্ন!</span>
+  </div>
+
+  <script>
+    // --- Read-Only Firebase Setup (Isolated collection: reading_app_lessons) ---
+    const FIREBASE_COLLECTION = 'reading_app_lessons';
+    const firebaseConfig = {
+      apiKey: 'AIzaSyCnYiWpRov5P75hAN5qbZmhan-zxoB-HzU',
+      authDomain: 'lucky-draw-e6fe8.firebaseapp.com',
+      projectId: 'lucky-draw-e6fe8',
+      storageBucket: 'lucky-draw-e6fe8.firebasestorage.app',
+      messagingSenderId: '644250546642',
+      appId: '1:644250546642:web:7b4128ac7c5bf16a61980b'
+    };
+
+    let fbDb = null;
+    try {
+      if (typeof firebase !== 'undefined') {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        fbDb = firebase.firestore();
+      }
+    } catch (e) {
+      fbDb = null;
+    }
+
+    // Fallback default lesson so the app opens rich even before the first cloud save
+    const DEFAULT_LESSONS = [
+      {
+        _docId: 'sample-narayan-das',
+        title: 'My Friend Narayan Das',
+        level: 'Beginner (Level 1)',
+        rawStory: 'I go to school with my friend. His name is Narayan Das. He is a good boy.',
+        pronunciation: 'আই গো টু স্কুল উইথ মাই ফ্রেন্ড। হিস নেম ইস নারায়ণ দাস। হি ইস এ গুড বয়।',
+        meaning: 'আমি আমার বন্ধুর সাথে স্কুলে যাই। তার নাম নারায়ণ দাস। সে একজন ভালো ছেলে।',
+        imageData: '',
+        audioData: '',
+        exercises: {
+          qa: [
+            { question: 'Where do I go with my friend?', answer: 'I go to school with my friend.' },
+            { question: "What is my friend's name?", answer: 'His name is Narayan Das.' }
+          ],
+          cloze: [
+            { before: 'I go', answer: 'to', after: 'school with my friend.' },
+            { before: 'His name', answer: 'is', after: 'Narayan Das.' },
+            { before: 'He is a', answer: 'good', after: 'boy.' }
+          ],
+          rearrange: [
+            { scrambled: 'school / I / to / go', answer: 'I go to school.' },
+            { scrambled: 'Narayan Das / name / His / is', answer: 'His name is Narayan Das.' },
+            { scrambled: 'boy / good / is / He / a', answer: 'He is a good boy.' }
+          ],
+          fill: [
+            { prompt: 'I go to ______ with my friend.', answer: 'school' },
+            { prompt: 'His ______ is Narayan Das.', answer: 'name' },
+            { prompt: 'He is a good ______.', answer: 'boy' }
+          ],
+          tf: [
+            { statement: 'I go to school with my friend.', answer: true },
+            { statement: 'He is a bad boy.', answer: false },
+            { statement: 'His name is Narayan Das.', answer: true },
+            { statement: 'I never go to school.', answer: false }
+          ]
         }
-        updateStarUI();
+      }
+    ];
 
-        function initCloudSync() {
-            const q = query(collection(db, PASSAGES_COLLECTION), orderBy("passageNumber", "asc"));
+    let lessons = DEFAULT_LESSONS.slice();
+    let activeIdx = 0;
+    let flags = { showPic: true, showPron: true, showMeaning: true };
+    let rearrangeUser = {};
+    let tfScores = {};
+    let clozeScores = {};
+    let fillScores = {};
 
-            onSnapshot(q, (snapshot) => {
-                setCloudStatus('connected', 'Live Story Library • Synced');
-                document.getElementById('portal-loading-state').classList.add('hidden');
+    function showToast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').className = isError
+        ? 'fa-solid fa-triangle-exclamation text-red-400'
+        : 'fa-solid fa-circle-check text-amber-400';
+      el.classList.add('show');
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove('show'), 2500);
+    }
 
-                const cloudDocs = [];
-                snapshot.forEach((docSnap) => {
-                    cloudDocs.push({
-                        docId: docSnap.id,
-                        ...docSnap.data()
-                    });
-                });
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, '&#39;');
+    }
 
-                cloudDocs.sort((a, b) => (Number(a.passageNumber) || 0) - (Number(b.passageNumber) || 0));
-                passages = cloudDocs.length > 0 ? cloudDocs : SAMPLE_PASSAGES;
+    function setSyncBadge(text, ok = true) {
+      const el = document.getElementById('syncStatus');
+      el.innerHTML = ok
+        ? `<i class="fa-solid fa-cloud-check text-amber-300"></i> <span>${escapeHtml(text)}</span>`
+        : `<i class="fa-solid fa-cloud text-emerald-300"></i> <span>${escapeHtml(text)}</span>`;
+    }
 
-                updateLevelCounts();
-                renderPortalCards();
-            }, (error) => {
-                console.warn("Firestore sync notice:", error.message);
-                setCloudStatus('offline', 'Offline Library Mode');
-                document.getElementById('portal-loading-state').classList.add('hidden');
-                passages = SAMPLE_PASSAGES;
-                updateLevelCounts();
-                renderPortalCards();
-            });
+    async function fetchCloudLessons() {
+      if (!fbDb) {
+        setSyncBadge('স্যাম্পল মোড', false);
+        renderAll();
+        return;
+      }
+      try {
+        const snap = await fbDb.collection(FIREBASE_COLLECTION).get();
+        const items = [];
+        snap.forEach(doc => items.push({ _docId: doc.id, ...doc.data() }));
+        if (items.length) {
+          lessons = items.sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+          activeIdx = 0;
+          setSyncBadge(`Firebase লাইভ (${items.length})`, true);
+          showToast(`Firebase থেকে ${items.length}টি লেসন লোড হয়েছে!`);
+        } else {
+          setSyncBadge('স্যাম্পল লেসন', false);
         }
+      } catch (e) {
+        setSyncBadge('অফলাইন / স্যাম্পল', false);
+      }
+      renderAll();
+    }
 
-        function setCloudStatus(state, text) {
-            const dot = document.getElementById('cloud-status-dot');
-            const label = document.getElementById('cloud-status-text');
-            label.textContent = text;
-            if (state === 'connected') {
-                dot.className = "w-3 h-3 rounded-full bg-emerald-400 border-2 border-white absolute -bottom-0.5 -right-0.5";
-            } else {
-                dot.className = "w-3 h-3 rounded-full bg-amber-400 border-2 border-white absolute -bottom-0.5 -right-0.5";
-            }
+    function getActiveLesson() {
+      return lessons[activeIdx] || DEFAULT_LESSONS[0];
+    }
+
+    function updateScore() {
+      const les = getActiveLesson();
+      const ex = les.exercises || {};
+      const total = (ex.cloze?.length || 0) + (ex.fill?.length || 0) + (ex.tf?.length || 0);
+      const correct = Object.values(clozeScores).filter(Boolean).length
+        + Object.values(fillScores).filter(Boolean).length
+        + Object.values(tfScores).filter(Boolean).length;
+      document.getElementById('scoreDisplay').textContent = `${correct} / ${total}`;
+    }
+
+    function renderLessonChips() {
+      const filter = document.getElementById('levelFilter').value;
+      const filtered = lessons.map((l, i) => ({ l, i })).filter(x => filter === 'ALL' || x.l.level === filter);
+      document.getElementById('lessonCount').textContent = filtered.length;
+      document.getElementById('lessonChips').innerHTML = filtered.length
+        ? filtered.map(({ l, i }) => `
+            <button type="button" class="btn-pick-lesson px-3.5 py-2 rounded-xl text-sm font-semibold font-en border transition ${i === activeIdx ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-emerald-950 border-gray-200 hover:border-emerald-400'}" data-idx="${i}">
+              ${escapeHtml(l.title || 'Untitled')}
+            </button>
+          `).join('')
+        : '<span class="text-xs text-gray-500">এই লেভেলে কোনো লেসন নেই।</span>';
+
+      document.querySelectorAll('.btn-pick-lesson').forEach(btn => {
+        btn.addEventListener('click', e => {
+          activeIdx = Number(e.currentTarget.dataset.idx);
+          rearrangeUser = {};
+          tfScores = {};
+          clozeScores = {};
+          fillScores = {};
+          renderAll();
+        });
+      });
+    }
+
+    function renderActiveLesson() {
+      const les = getActiveLesson();
+      const ex = les.exercises || {};
+
+      document.getElementById('activeLevelBadge').textContent = les.level || 'Reading';
+      document.getElementById('activeLessonTitle').textContent = les.title || 'Lesson';
+
+      document.getElementById('togglePic').querySelector('span').textContent = `ছবি: ${flags.showPic ? 'Show' : 'Hide'}`;
+      document.getElementById('togglePron').querySelector('span').textContent = `উচ্চারণ: ${flags.showPron ? 'Show' : 'Hide'}`;
+      document.getElementById('toggleMeaning').querySelector('span').textContent = `বাংলা মানে: ${flags.showMeaning ? 'Show' : 'Hide'}`;
+
+      const picCard = document.getElementById('pictureCard');
+      const imgEl = document.getElementById('lessonImageEl');
+      const phEl = document.getElementById('lessonImagePlaceholder');
+      picCard.classList.toggle('hidden', !flags.showPic);
+      if (les.imageData) {
+        imgEl.src = les.imageData;
+        imgEl.classList.remove('hidden');
+        phEl.classList.add('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+        phEl.classList.remove('hidden');
+      }
+
+      const audioCard = document.getElementById('audioCard');
+      const audioEl = document.getElementById('lessonAudioEl');
+      if (les.audioData) {
+        audioEl.src = les.audioData;
+        audioCard.classList.remove('hidden');
+      } else {
+        audioCard.classList.add('hidden');
+      }
+
+      document.getElementById('englishPara').textContent = les.rawStory || '';
+      document.getElementById('pronPara').textContent = les.pronunciation || '';
+      document.getElementById('meaningPara').textContent = les.meaning || '';
+      document.getElementById('pronBox').classList.toggle('hidden', !flags.showPron);
+      document.getElementById('meaningBox').classList.toggle('hidden', !flags.showMeaning);
+
+      // Q&A
+      document.getElementById('qaList').innerHTML = (ex.qa || []).map((item, i) => `
+        <div class="p-3 rounded-lg bg-emerald-50/40 border border-emerald-100 space-y-1.5">
+          <div class="text-sm font-semibold text-emerald-950 font-en">${i + 1}. ${escapeHtml(item.question)}</div>
+          <button type="button" class="btn-qa-toggle text-xs text-amber-700 font-semibold hover:underline" data-idx="${i}">উত্তর দেখুন / লুকান</button>
+          <div id="qaAns_${i}" class="hidden text-sm text-emerald-900 bg-white px-3 py-1.5 rounded border border-emerald-200 font-en">${escapeHtml(item.answer)}</div>
+        </div>
+      `).join('') || '<p class="text-xs text-gray-400">কোনো প্রশ্ন নেই।</p>';
+      document.querySelectorAll('.btn-qa-toggle').forEach(btn => {
+        btn.addEventListener('click', e => {
+          document.getElementById('qaAns_' + e.currentTarget.dataset.idx).classList.toggle('hidden');
+        });
+      });
+
+      // Cloze
+      document.getElementById('clozeList').innerHTML = (ex.cloze || []).map((item, i) => `
+        <div class="p-3 rounded-lg bg-amber-50/40 border border-amber-100 text-sm font-en flex flex-wrap items-center gap-1">
+          <span class="font-semibold text-gray-700 mr-1">${i + 1}.</span>
+          <span>${escapeHtml(item.before)}</span>
+          <input type="text" class="cloze-input" data-idx="${i}" data-ans="${escapeAttr(item.answer)}" placeholder="?" />
+          <span>${escapeHtml(item.after)}</span>
+          <span id="clozeRes_${i}" class="text-xs font-bold ml-2"></span>
+        </div>
+      `).join('') || '<p class="text-xs text-gray-400">কোনো ক্লোজ প্রশ্ন নেই।</p>';
+
+      // Rearrange
+      document.getElementById('rearrangeList').innerHTML = (ex.rearrange || []).map((item, i) => {
+        const chips = String(item.scrambled || '').split('/').map(w => w.trim()).filter(Boolean);
+        const picked = rearrangeUser[i] || [];
+        const target = String(item.answer || '').replace(/[.!?]$/, '').trim().toLowerCase();
+        const isCorrect = picked.length > 0 && picked.join(' ').trim().toLowerCase() === target;
+        return `
+          <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
+            <div class="text-xs text-gray-500 font-semibold">বাক্য ${i + 1} (শব্দগুলোতে ক্লিক করে সাজান):</div>
+            <div class="min-h-[40px] p-2 rounded-lg bg-white border border-dashed ${isCorrect ? 'border-emerald-600 bg-emerald-50/40' : 'border-emerald-300'} flex flex-wrap gap-1.5 font-en text-sm font-semibold text-emerald-900">
+              ${picked.length ? picked.map(w => `<span class="px-2 py-0.5 rounded bg-emerald-100">${escapeHtml(w)}</span>`).join('') : '<span class="text-gray-400 text-xs">এখানে সাজানো বাক্য দেখা যাবে...</span>'}
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${chips.map(w => `<button type="button" class="rearrange-chip px-2.5 py-1 rounded-md bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold font-en" data-ridx="${i}" data-word="${escapeAttr(w)}">${escapeHtml(w)}</button>`).join('')}
+              <button type="button" class="btn-re-reset px-2 py-1 rounded-md bg-gray-200 hover:bg-gray-300 text-gray-700 text-xs font-medium" data-ridx="${i}">রিসেট</button>
+            </div>
+            <div class="text-xs font-bold ${isCorrect ? 'text-emerald-700' : 'text-gray-400'}">${isCorrect ? 'একদম সঠিক হয়েছে! ✓' : ''}</div>
+          </div>
+        `;
+      }).join('') || '<p class="text-xs text-gray-400">কোনো রি-অ্যারেঞ্জ প্রশ্ন নেই।</p>';
+
+      document.querySelectorAll('.rearrange-chip').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const ridx = Number(e.currentTarget.dataset.ridx);
+          if (!rearrangeUser[ridx]) rearrangeUser[ridx] = [];
+          rearrangeUser[ridx].push(e.currentTarget.dataset.word);
+          renderActiveLesson();
+        });
+      });
+      document.querySelectorAll('.btn-re-reset').forEach(btn => {
+        btn.addEventListener('click', e => {
+          rearrangeUser[Number(e.currentTarget.dataset.ridx)] = [];
+          renderActiveLesson();
+        });
+      });
+
+      // Fill in the blanks
+      document.getElementById('fillList').innerHTML = (ex.fill || []).map((item, i) => `
+        <div class="p-3 rounded-lg bg-gray-50 border border-gray-200 space-y-2">
+          <div class="text-sm font-en font-medium text-gray-800">${i + 1}. ${escapeHtml(item.prompt)}</div>
+          <div class="flex items-center gap-2">
+            <input type="text" class="fill-input flex-1 px-2.5 py-1.5 rounded border border-gray-300 text-sm font-en bg-white" data-idx="${i}" data-ans="${escapeAttr(item.answer)}" placeholder="শূন্যস্থানের শব্দ লিখুন" />
+            <span id="fillRes_${i}" class="text-xs font-bold shrink-0"></span>
+          </div>
+        </div>
+      `).join('') || '<p class="text-xs text-gray-400">কোনো প্রশ্ন নেই।</p>';
+
+      // True / False
+      document.getElementById('tfList').innerHTML = (ex.tf || []).map((item, i) => `
+        <div class="p-3 rounded-lg bg-white border border-gray-200 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-en font-medium text-gray-800">${i + 1}. ${escapeHtml(item.statement)}</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" class="btn-tf px-3 py-1 rounded text-xs font-semibold border border-emerald-300 text-emerald-800 hover:bg-emerald-50" data-idx="${i}" data-pick="true">True</button>
+            <button type="button" class="btn-tf px-3 py-1 rounded text-xs font-semibold border border-red-300 text-red-700 hover:bg-red-50" data-idx="${i}" data-pick="false">False</button>
+            <span id="tfRes_${i}" class="text-xs font-bold ml-1">${tfScores[i] === true ? 'সঠিক!' : (tfScores[i] === false ? 'ভুল' : '')}</span>
+          </div>
+        </div>
+      `).join('') || '<p class="text-xs text-gray-400">কোনো ট্রু/ফলস নেই।</p>';
+
+      document.querySelectorAll('.btn-tf').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const i = Number(e.currentTarget.dataset.idx);
+          const pick = e.currentTarget.dataset.pick === 'true';
+          const ok = pick === !!((ex.tf || [])[i]?.answer);
+          tfScores[i] = ok;
+          const resEl = document.getElementById('tfRes_' + i);
+          resEl.textContent = ok ? 'সঠিক!' : 'ভুল';
+          resEl.className = ok ? 'text-xs font-bold text-emerald-700 ml-1' : 'text-xs font-bold text-red-600 ml-1';
+          updateScore();
+        });
+      });
+
+      updateScore();
+    }
+
+    function renderAll() {
+      renderLessonChips();
+      renderActiveLesson();
+    }
+
+    // Event Listeners
+    document.getElementById('levelFilter').addEventListener('change', renderLessonChips);
+    document.getElementById('togglePic').addEventListener('click', () => { flags.showPic = !flags.showPic; renderActiveLesson(); });
+    document.getElementById('togglePron').addEventListener('click', () => { flags.showPron = !flags.showPron; renderActiveLesson(); });
+    document.getElementById('toggleMeaning').addEventListener('click', () => { flags.showMeaning = !flags.showMeaning; renderActiveLesson(); });
+
+    document.getElementById('btnCheckCloze').addEventListener('click', () => {
+      document.querySelectorAll('.cloze-input').forEach(inp => {
+        const i = inp.dataset.idx;
+        const ok = inp.value.trim().toLowerCase() === inp.dataset.ans.trim().toLowerCase();
+        clozeScores[i] = ok;
+        const el = document.getElementById('clozeRes_' + i);
+        el.textContent = ok ? 'সঠিক ✓' : `সঠিক: ${inp.dataset.ans}`;
+        el.className = ok ? 'text-xs font-bold text-emerald-700 ml-2' : 'text-xs font-bold text-red-600 ml-2';
+      });
+      updateScore();
+    });
+
+    document.getElementById('btnCheckFill').addEventListener('click', () => {
+      document.querySelectorAll('.fill-input').forEach(inp => {
+        const i = inp.dataset.idx;
+        const ok = inp.value.trim().toLowerCase() === inp.dataset.ans.trim().toLowerCase();
+        fillScores[i] = ok;
+        const el = document.getElementById('fillRes_' + i);
+        el.textContent = ok ? 'সঠিক ✓' : `সঠিক: ${inp.dataset.ans}`;
+        el.className = ok ? 'text-xs font-bold text-emerald-700 shrink-0' : 'text-xs font-bold text-red-600 shrink-0';
+      });
+      updateScore();
+    });
+
+    document.getElementById('btnResetScore').addEventListener('click', () => {
+      rearrangeUser = {};
+      tfScores = {};
+      clozeScores = {};
+      fillScores = {};
+      renderActiveLesson();
+      showToast('সব অনুশীলন রিসেট হয়েছে!');
+    });
+
+    document.getElementById('btnRefreshLessons').addEventListener('click', fetchCloudLessons);
+
+    document.getElementById('jsonImportInput').addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const list = Array.isArray(parsed) ? parsed : (parsed.lessons || []);
+          if (!list.length) throw new Error('খালি ফাইল');
+          lessons = list;
+          activeIdx = 0;
+          setSyncBadge(`JSON লোড (${list.length})`, true);
+          renderAll();
+          showToast(`${list.length}টি লেসন JSON থেকে লোড হয়েছে!`);
+        } catch (err) {
+          showToast('সঠিক lessons.json ফাইল নয়!', true);
         }
+      };
+      reader.readAsText(file);
+    });
 
-        initCloudSync();
-
-        function updateLevelCounts() {
-            document.getElementById('count-all').textContent = passages.length;
-            document.getElementById('count-6-9').textContent = passages.filter(p => (p.ageGroup || '').includes('6')).length;
-            document.getElementById('count-10-13').textContent = passages.filter(p => (p.ageGroup || '').includes('10')).length;
-            document.getElementById('count-14-18').textContent = passages.filter(p => (p.ageGroup || '').includes('14')).length;
-        }
-
-        window.setAgeFilter = function(ageGroup) {
-            currentAgeFilter = ageGroup;
-            document.querySelectorAll('.age-tab').forEach(btn => {
-                const isSelected = btn.dataset.age === ageGroup;
-                if (isSelected) {
-                    btn.className = "age-tab app-btn-3d text-left p-4 rounded-3xl bg-indigo-600 text-white border-2 border-indigo-600 shadow-md flex items-center gap-3.5 transition";
-                } else {
-                    btn.className = "age-tab app-btn-3d text-left p-4 rounded-3xl bg-white hover:bg-indigo-50/50 text-slate-800 border-2 border-slate-200/80 shadow-sm flex items-center gap-3.5 transition";
-                }
-            });
-            renderPortalCards();
-        };
-
-        window.toggleCompletedFilter = function() {
-            showCompletedOnly = !showCompletedOnly;
-            const btn = document.getElementById('filter-completed-btn');
-            if (showCompletedOnly) {
-                btn.className = "app-btn-3d px-4 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold flex items-center gap-1.5 shadow-sm transition";
-            } else {
-                btn.className = "app-btn-3d px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-extrabold flex items-center gap-1.5 transition";
-            }
-            renderPortalCards();
-        };
-
-        window.openRandomStory = function() {
-            if (passages.length === 0) return;
-            const pick = passages[Math.floor(Math.random() * passages.length)];
-            window.openPassageDetail(pick.docId);
-        };
-
-        function getBadgeColors(ageGroup) {
-            if (!ageGroup) return 'bg-slate-100 text-slate-800 border-slate-200';
-            if (ageGroup.includes('6')) return 'bg-amber-100 text-amber-800 border-amber-200';
-            if (ageGroup.includes('10')) return 'bg-sky-100 text-sky-800 border-sky-200';
-            return 'bg-purple-100 text-purple-800 border-purple-200';
-        }
-
-        function getLevelEmoji(ageGroup) {
-            if (!ageGroup) return '📖';
-            if (ageGroup.includes('6')) return '🧸';
-            if (ageGroup.includes('10')) return '🚀';
-            return '🎓';
-        }
-
-        window.renderPortalCards = function() {
-            const grid = document.getElementById('passages-grid');
-            const emptyState = document.getElementById('portal-empty-state');
-            const searchQuery = document.getElementById('portal-search').value.toLowerCase().trim().replace(/^#/, '');
-
-            const filtered = passages.filter(p => {
-                const matchesAge = currentAgeFilter === 'ALL' || p.ageGroup === currentAgeFilter;
-                const matchesDone = !showCompletedOnly || completedIds.includes(p.docId);
-                const numStr = String(p.passageNumber || '');
-                const matchesSearch =
-                    (p.title || '').toLowerCase().includes(searchQuery) ||
-                    (p.category || '').toLowerCase().includes(searchQuery) ||
-                    (p.text || '').toLowerCase().includes(searchQuery) ||
-                    numStr === searchQuery;
-                return matchesAge && matchesDone && matchesSearch;
-            });
-
-            if (filtered.length === 0) {
-                grid.classList.add('hidden');
-                grid.classList.remove('grid');
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            grid.classList.remove('hidden');
-            grid.classList.add('grid');
-
-            grid.innerHTML = filtered.map((p) => {
-                const badgeStyle = getBadgeColors(p.ageGroup);
-                const levelEmoji = getLevelEmoji(p.ageGroup);
-                const fallbackImg = `https://placehold.co/600x400/e0e7ff/3730a3?text=${encodeURIComponent(p.title || 'Story')}`;
-                const imgSrc = p.image || fallbackImg;
-                const pNum = p.passageNumber || '?';
-                const vocabCount = Array.isArray(p.vocab) ? p.vocab.length : 0;
-                const qaCount = Array.isArray(p.qa) ? p.qa.length : 0;
-                const isDone = completedIds.includes(p.docId);
-
-                return `
-                <div onclick="openPassageDetail('${p.docId}')" class="group bg-white rounded-3xl border-2 ${isDone ? 'border-emerald-300' : 'border-slate-200/80'} shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 overflow-hidden flex flex-col cursor-pointer">
-                    <div class="relative h-48 bg-slate-100 overflow-hidden">
-                        <img src="${imgSrc}" onerror="this.src='${fallbackImg}'" alt="${escapeHtml(p.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                        <span class="app-heading absolute top-3 left-3 px-3 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm">
-                            #${pNum}
-                        </span>
-                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-xl text-[11px] font-extrabold border ${badgeStyle} shadow-sm">
-                            ${levelEmoji} ${escapeHtml((p.ageGroup || '').split('(')[0].trim())}
-                        </span>
-                        ${isDone ? `<span class="absolute bottom-3 right-3 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-emerald-500 text-white shadow-md flex items-center gap-1"><i class="fa-solid fa-star text-amber-200"></i> Done</span>` : ''}
-                        ${p.audioUrl ? `<span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-white/95 text-emerald-700 shadow-sm flex items-center gap-1"><i class="fa-solid fa-headphones"></i> Audio</span>` : ''}
-                    </div>
-                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-                        <div>
-                            ${p.category ? `<span class="inline-block text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 mb-1">${escapeHtml(p.category)}</span>` : ''}
-                            <h3 class="app-heading text-lg sm:text-xl font-bold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1 mb-1.5">
-                                ${escapeHtml(p.title)}
-                            </h3>
-                            <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">
-                                ${escapeHtml(p.text)}
-                            </p>
-                        </div>
-                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-                            <div class="flex items-center gap-2 text-xs font-bold text-slate-500">
-                                <span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700">🔤 ${vocabCount}</span>
-                                <span class="px-2 py-1 rounded-lg bg-sky-50 text-sky-700">❓ ${qaCount}</span>
-                            </div>
-                            <span class="px-3.5 py-1.5 rounded-xl bg-indigo-50 group-hover:bg-indigo-600 text-indigo-700 group-hover:text-white text-xs font-extrabold transition flex items-center gap-1.5">
-                                <span>Play &amp; Read</span>
-                                <i class="fa-solid fa-play text-[10px]"></i>
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                `;
-            }).join('');
-        };
-
-        window.openPassageDetail = function(docId) {
-            const passage = passages.find(p => p.docId === docId);
-            if (!passage) return;
-            activePassage = passage;
-            allQaRevealed = false;
-            showVocabPron = true;
-            window.stopSpeech();
-
-            document.getElementById('portal-view').classList.add('hidden');
-            document.getElementById('reading-detail-view').classList.remove('hidden');
-            document.getElementById('frozen-reader-bar').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-
-            updateCompleteButtonState();
-
-            const fallbackImg = `https://placehold.co/600x400/e0e7ff/3730a3?text=${encodeURIComponent(passage.title)}`;
-            const imgEl = document.getElementById('detail-image');
-            imgEl.src = passage.image || fallbackImg;
-            imgEl.onerror = () => { imgEl.src = fallbackImg; };
-
-            document.getElementById('detail-number').textContent = `Story #${passage.passageNumber || 1}`;
-            const badgeEl = document.getElementById('detail-badge');
-            badgeEl.textContent = `${getLevelEmoji(passage.ageGroup)} ${passage.ageGroup}`;
-            badgeEl.className = `px-3 py-1 rounded-xl text-xs font-extrabold border ${getBadgeColors(passage.ageGroup)}`;
-
-            const catEl = document.getElementById('detail-category');
-            if (passage.category) {
-                catEl.textContent = passage.category;
-                catEl.classList.remove('hidden');
-            } else {
-                catEl.classList.add('hidden');
-            }
-
-            document.getElementById('detail-title').textContent = passage.title;
-
-            const audioBox = document.getElementById('detail-teacher-audio-box');
-            const audioEl = document.getElementById('detail-teacher-audio');
-            if (passage.audioUrl && passage.audioUrl.trim()) {
-                audioEl.src = passage.audioUrl.trim();
-                audioBox.classList.remove('hidden');
-            } else {
-                audioEl.pause();
-                audioEl.src = '';
-                audioBox.classList.add('hidden');
-            }
-
-            const textContainer = document.getElementById('detail-passage-text');
-            textContainer.style.fontSize = `${passageFontSizePx}px`;
-            const paragraphs = (passage.text || '').split(/\n+/).filter(line => line.trim() !== '');
-            textContainer.innerHTML = paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('');
-
-            // Full Passage Bengali Pronunciation Box (Hidden by default in Show/Hide mode)
-            const pronBox = document.getElementById('detail-pronunciation-box');
-            const pronContent = document.getElementById('detail-pronunciation-content');
-            const pronChevron = document.getElementById('pron-toggle-chevron');
-            const pronEyeIcon = document.getElementById('pron-eye-icon');
-            const pronLabel = document.getElementById('pron-toggle-label');
-            if (passage.passagePronunciation && passage.passagePronunciation.trim()) {
-                const pronLines = passage.passagePronunciation.split(/\n+/).filter(l => l.trim() !== '');
-                pronContent.innerHTML = pronLines.map(l => `<p>${escapeHtml(l)}</p>`).join('');
-                pronContent.classList.add('hidden');
-                pronChevron.classList.remove('rotate-180');
-                pronEyeIcon.className = 'fa-solid fa-eye text-amber-600';
-                pronLabel.textContent = 'সম্পূর্ণ গল্পের বাংলা উচ্চারণ দেখো (Show Pronunciation)';
-                pronBox.classList.remove('hidden');
-            } else {
-                pronBox.classList.add('hidden');
-            }
-
-            // Reset Word Pronunciation Toggle Button
-            document.getElementById('vocab-pron-eye-icon').className = 'fa-solid fa-eye-slash';
-            document.getElementById('vocab-pron-toggle-label').textContent = 'Hide উচ্চারণ';
-
-            // App Vocabulary Flashcards
-            const vocabCards = document.getElementById('detail-vocab-cards');
-            vocabCards.innerHTML = (passage.vocab || []).map(v => `
-                <div class="p-4 rounded-2xl bg-gradient-to-br from-slate-50 to-emerald-50/40 border-2 border-slate-200/80 hover:border-emerald-400 transition flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <div class="app-heading text-lg font-bold text-slate-900 truncate">${escapeHtml(v.word)}</div>
-                        <div class="vocab-pron-line text-xs font-extrabold text-indigo-600 bn-text mt-0.5">🗣️ ${escapeHtml(v.pron)}</div>
-                        <div class="text-sm font-bold text-emerald-800 bn-text mt-1">🇧🇩 ${escapeHtml(v.meaning)}</div>
-                    </div>
-                    <button onclick="speakWord('${escapeJsString(v.word)}')" class="app-btn-3d w-11 h-11 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white transition flex items-center justify-center shadow-sm shrink-0" title="Listen Pronunciation">
-                        <i class="fa-solid fa-volume-high text-sm"></i>
-                    </button>
-                </div>
-            `).join('');
-
-            // Q&A Cards
-            document.getElementById('toggle-all-qa-btn').textContent = 'Show All Answers';
-            const qaList = document.getElementById('detail-qa-list');
-            qaList.innerHTML = (passage.qa || []).map((item, i) => `
-                <div class="p-4 sm:p-5 rounded-2xl bg-sky-50/50 border-2 border-sky-100">
-                    <div class="flex items-start justify-between gap-3">
-                        <p class="font-extrabold text-slate-900 text-sm sm:text-base">
-                            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-sky-600 text-white text-xs mr-2">Q${i + 1}</span>
-                            ${escapeHtml(item.q)}
-                        </p>
-                        <button onclick="toggleQaAnswer(${i})" id="qa-btn-${i}" class="app-btn-3d shrink-0 px-3.5 py-1.5 rounded-xl bg-white hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-extrabold transition">
-                            Show Answer
-                        </button>
-                    </div>
-                    <div id="qa-ans-${i}" class="qa-answer-box hidden mt-3 pt-3 border-t border-sky-200/70 text-sm sm:text-base text-emerald-950 bg-emerald-100/70 p-3.5 rounded-xl font-bold">
-                        <span class="text-emerald-700 mr-1">✅ Answer:</span> ${escapeHtml(item.a)}
-                    </div>
-                </div>
-            `).join('');
-
-            renderClozeTest(passage);
-        };
-
-        window.closeReadingModal = function() {
-            window.stopSpeech();
-            const teacherAudioEl = document.getElementById('detail-teacher-audio');
-            if (teacherAudioEl) teacherAudioEl.pause();
-            document.getElementById('reading-detail-view').classList.add('hidden');
-            document.getElementById('frozen-reader-bar').classList.add('hidden');
-            document.getElementById('portal-view').classList.remove('hidden');
-            renderPortalCards();
-        };
-
-        window.scrollToSection = function(id) {
-            const el = document.getElementById(id);
-            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
-
-        window.toggleVocabPronunciations = function() {
-            showVocabPron = !showVocabPron;
-            const lines = document.querySelectorAll('.vocab-pron-line');
-            const icon = document.getElementById('vocab-pron-eye-icon');
-            const label = document.getElementById('vocab-pron-toggle-label');
-            lines.forEach(line => {
-                if (showVocabPron) line.classList.remove('hidden');
-                else line.classList.add('hidden');
-            });
-            if (showVocabPron) {
-                icon.className = 'fa-solid fa-eye-slash';
-                label.textContent = 'Hide উচ্চারণ';
-            } else {
-                icon.className = 'fa-solid fa-eye';
-                label.textContent = 'Show উচ্চারণ';
-            }
-        };
-
-        window.togglePassagePronunciation = function() {
-            const content = document.getElementById('detail-pronunciation-content');
-            const chevron = document.getElementById('pron-toggle-chevron');
-            const eyeIcon = document.getElementById('pron-eye-icon');
-            const label = document.getElementById('pron-toggle-label');
-            const isHidden = content.classList.contains('hidden');
-            if (isHidden) {
-                content.classList.remove('hidden');
-                chevron.classList.add('rotate-180');
-                eyeIcon.className = 'fa-solid fa-eye-slash text-amber-600';
-                label.textContent = 'বাংলা উচ্চারণ লুকাও (Hide Pronunciation)';
-            } else {
-                content.classList.add('hidden');
-                chevron.classList.remove('rotate-180');
-                eyeIcon.className = 'fa-solid fa-eye text-amber-600';
-                label.textContent = 'সম্পূর্ণ গল্পের বাংলা উচ্চারণ দেখো (Show Pronunciation)';
-            }
-        };
-
-        function updateCompleteButtonState() {
-            if (!activePassage) return;
-            const isDone = completedIds.includes(activePassage.docId);
-            const btn = document.getElementById('mark-complete-btn');
-            const icon = document.getElementById('mark-complete-icon');
-            const text = document.getElementById('mark-complete-text');
-
-            if (isDone) {
-                btn.className = "app-btn-3d px-3 sm:px-3.5 py-1.5 rounded-2xl bg-emerald-500 text-white border border-emerald-600 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm";
-                icon.className = "fa-solid fa-star text-amber-200";
-                text.textContent = "Star Earned!";
-            } else {
-                btn.className = "app-btn-3d px-3 sm:px-3.5 py-1.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-xs sm:text-sm flex items-center gap-1.5 shadow-2xs";
-                icon.className = "fa-regular fa-star";
-                text.textContent = "Earn Star";
-            }
-        }
-
-        window.toggleCurrentPassageComplete = function() {
-            if (!activePassage) return;
-            const id = activePassage.docId;
-            if (completedIds.includes(id)) {
-                completedIds = completedIds.filter(item => item !== id);
-                showToast("Removed from completed list.", "info");
-            } else {
-                completedIds.push(id);
-                showToast("🎉 Awesome! You earned +5 Stars!", "success");
-            }
-            localStorage.setItem('es_completed_passages', JSON.stringify(completedIds));
-            updateStarUI();
-            updateCompleteButtonState();
-        };
-
-        window.adjustPassageFontSize = function(delta) {
-            passageFontSizePx = Math.min(28, Math.max(15, passageFontSizePx + delta * 2));
-            document.getElementById('detail-passage-text').style.fontSize = `${passageFontSizePx}px`;
-        };
-
-        window.toggleQaAnswer = function(index) {
-            const ansEl = document.getElementById(`qa-ans-${index}`);
-            const btnEl = document.getElementById(`qa-btn-${index}`);
-            if (ansEl.classList.contains('hidden')) {
-                ansEl.classList.remove('hidden');
-                btnEl.textContent = 'Hide Answer';
-            } else {
-                ansEl.classList.add('hidden');
-                btnEl.textContent = 'Show Answer';
-            }
-        };
-
-        window.toggleAllQaAnswers = function() {
-            allQaRevealed = !allQaRevealed;
-            const boxes = document.querySelectorAll('.qa-answer-box');
-            boxes.forEach((box, idx) => {
-                const btn = document.getElementById(`qa-btn-${idx}`);
-                if (allQaRevealed) {
-                    box.classList.remove('hidden');
-                    if (btn) btn.textContent = 'Hide Answer';
-                } else {
-                    box.classList.add('hidden');
-                    if (btn) btn.textContent = 'Show Answer';
-                }
-            });
-            document.getElementById('toggle-all-qa-btn').textContent = allQaRevealed ? 'Hide All Answers' : 'Show All Answers';
-        };
-
-        function renderClozeTest(passage) {
-            const container = document.getElementById('detail-cloze-container');
-            const wordBank = document.getElementById('cloze-word-bank');
-            const scoreBadge = document.getElementById('cloze-score-badge');
-            scoreBadge.classList.add('hidden');
-
-            const answersObj = passage.clozeAnswers || {};
-            const answerWords = Object.values(answersObj);
-            const shuffled = [...answerWords].sort(() => Math.random() - 0.5);
-
-            wordBank.innerHTML = `<span class="text-xs font-extrabold text-indigo-900 mr-1">Word Bank:</span>` +
-                shuffled.map(w => `<span class="px-3 py-1 bg-white text-indigo-950 rounded-xl text-xs font-extrabold border border-indigo-200 shadow-2xs">${escapeHtml(w)}</span>`).join('');
-
-            let htmlText = escapeHtml(passage.clozeText || '');
-            htmlText = htmlText.replace(/___(\d+)___/g, (match, num) => {
-                return `<span class="inline-flex items-center mx-1 my-1">
-                    <span class="text-xs font-extrabold text-indigo-600 mr-1">(${num})</span>
-                    <input type="text" data-blank="${num}" autocomplete="off" placeholder="word ${num}" class="cloze-input text-sm sm:text-base">
-                    <span id="cloze-fix-${num}" class="hidden ml-1 text-xs font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-lg"></span>
-                </span>`;
-            });
-            container.innerHTML = htmlText;
-        }
-
-        window.checkClozeAnswers = function() {
-            if (!activePassage) return;
-            const inputs = document.querySelectorAll('#detail-cloze-container input[data-blank]');
-            let correctCount = 0;
-            const total = inputs.length;
-
-            inputs.forEach(input => {
-                const num = input.dataset.blank;
-                const userAns = input.value.trim().toLowerCase();
-                const expectedRaw = (activePassage.clozeAnswers && activePassage.clozeAnswers[num]) || '';
-                const expectedAns = expectedRaw.trim().toLowerCase();
-                const fixSpan = document.getElementById(`cloze-fix-${num}`);
-
-                input.classList.remove('cloze-correct', 'cloze-wrong');
-                if (userAns !== '' && userAns === expectedAns) {
-                    input.classList.add('cloze-correct');
-                    if (fixSpan) fixSpan.classList.add('hidden');
-                    correctCount++;
-                } else {
-                    input.classList.add('cloze-wrong');
-                    if (fixSpan && expectedRaw) {
-                        fixSpan.textContent = `✓ ${expectedRaw}`;
-                        fixSpan.classList.remove('hidden');
-                    }
-                }
-            });
-
-            const scoreBadge = document.getElementById('cloze-score-badge');
-            scoreBadge.classList.remove('hidden');
-            if (correctCount === total && total > 0) {
-                scoreBadge.className = "px-4 py-2.5 rounded-2xl font-extrabold text-sm bg-emerald-100 text-emerald-800 border-2 border-emerald-300";
-                scoreBadge.innerHTML = `🏆 Superstar! Score: ${correctCount} / ${total} (100%)`;
-                if (!completedIds.includes(activePassage.docId)) {
-                    completedIds.push(activePassage.docId);
-                    localStorage.setItem('es_completed_passages', JSON.stringify(completedIds));
-                    updateStarUI();
-                    updateCompleteButtonState();
-                    showToast("🎉 100% Score! +5 Stars Earned!", "success");
-                }
-            } else {
-                scoreBadge.className = "px-4 py-2.5 rounded-2xl font-extrabold text-sm bg-amber-100 text-amber-900 border-2 border-amber-300";
-                scoreBadge.innerHTML = `⭐ Score: ${correctCount} / ${total} — Check the green hints!`;
-            }
-        };
-
-        window.resetClozeAnswers = function() {
-            if (!activePassage) return;
-            renderClozeTest(activePassage);
-        };
-
-        window.speakPassage = function(rate = 1.0) {
-            if (!activePassage) return;
-            if (!('speechSynthesis' in window)) {
-                showToast("Your browser does not support Read Aloud.", "error");
-                return;
-            }
-            const teacherAudioEl = document.getElementById('detail-teacher-audio');
-            if (teacherAudioEl) teacherAudioEl.pause();
-
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(activePassage.text);
-            utterance.lang = 'en-US';
-            utterance.rate = rate;
-
-            const pauseBtn = document.getElementById('tts-pause-btn');
-            const stopBtn = document.getElementById('tts-stop-btn');
-
-            utterance.onstart = () => {
-                pauseBtn.classList.remove('hidden');
-                stopBtn.classList.remove('hidden');
-                document.getElementById('tts-pause-icon').className = 'fa-solid fa-pause';
-                document.getElementById('tts-pause-label').textContent = 'Pause';
-            };
-            utterance.onend = () => resetSpeechUI();
-            utterance.onerror = () => resetSpeechUI();
-
-            window.speechSynthesis.speak(utterance);
-        };
-
-        window.togglePauseSpeech = function() {
-            if (!('speechSynthesis' in window)) return;
-            const icon = document.getElementById('tts-pause-icon');
-            const label = document.getElementById('tts-pause-label');
-
-            if (window.speechSynthesis.paused) {
-                window.speechSynthesis.resume();
-                icon.className = 'fa-solid fa-pause';
-                label.textContent = 'Pause';
-            } else if (window.speechSynthesis.speaking) {
-                window.speechSynthesis.pause();
-                icon.className = 'fa-solid fa-play';
-                label.textContent = 'Resume';
-            }
-        };
-
-        window.speakWord = function(word) {
-            if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            resetSpeechUI();
-            const utterance = new SpeechSynthesisUtterance(word);
-            utterance.lang = 'en-US';
-            utterance.rate = 0.85;
-            window.speechSynthesis.speak(utterance);
-        };
-
-        window.stopSpeech = function() {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
-            resetSpeechUI();
-        };
-
-        function resetSpeechUI() {
-            const pauseBtn = document.getElementById('tts-pause-btn');
-            const stopBtn = document.getElementById('tts-stop-btn');
-            if (pauseBtn) pauseBtn.classList.add('hidden');
-            if (stopBtn) stopBtn.classList.add('hidden');
-        }
-
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-rose-600 text-white',
-                info: 'bg-slate-800 text-white'
-            };
-            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition-all duration-300 pointer-events-auto`;
-            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
-        }
-
-        function escapeHtml(str) {
-            if (str === null || str === undefined) return '';
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-
-        function escapeJsString(str) {
-            if (!str) return '';
-            return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-        }
-    </script>
+    // Init
+    fetchCloudLessons();
+  </script>
 </body>
 </html>
