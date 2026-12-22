@@ -329,15 +329,21 @@
         return;
       }
       try {
-        const snap = await fbDb.collection(FIREBASE_COLLECTION).get();
+        let snap;
+        try { snap = await fbDb.collection(FIREBASE_COLLECTION).get({ source: 'server' }); }
+        catch (se) { snap = await fbDb.collection(FIREBASE_COLLECTION).get(); }
         const rawDocs = [];
         snap.forEach(doc => rawDocs.push({ _docId: doc.id, ...doc.data() }));
         const chunkMap = {};
+        const imgChunkMap = {};
         const items = [];
         rawDocs.forEach(d => {
           if (d.isAudioChunk && d.parentId) {
             if (!chunkMap[d.parentId]) chunkMap[d.parentId] = [];
             chunkMap[d.parentId].push(d);
+          } else if (d.isImageChunk && d.parentId) {
+            if (!imgChunkMap[d.parentId]) imgChunkMap[d.parentId] = [];
+            imgChunkMap[d.parentId].push(d);
           } else {
             items.push(d);
           }
@@ -346,6 +352,10 @@
           if (!les.audioData && chunkMap[les._docId]?.length) {
             const parts = chunkMap[les._docId].sort((x, y) => (x.chunkIndex || 0) - (y.chunkIndex || 0));
             les.audioData = parts.map(p => p.data || '').join('');
+          }
+          if (!les.imageData && imgChunkMap[les._docId]?.length) {
+            const parts = imgChunkMap[les._docId].sort((x, y) => (x.chunkIndex || 0) - (y.chunkIndex || 0));
+            les.imageData = parts.map(p => p.data || '').join('');
           }
         });
         if (items.length) {
