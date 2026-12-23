@@ -104,6 +104,53 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
+  <!-- Student WhatsApp Login Gate -->
+  <div id="studentLoginOverlay" class="fixed inset-0 z-50 bg-emerald-950/92 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-emerald-200 max-w-md w-full p-6 sm:p-7 space-y-5">
+      <div class="text-center space-y-2">
+        <img src="logo.png" alt="English Spur Institute" draggable="false" class="h-14 w-auto mx-auto object-contain rounded-lg" />
+        <h2 class="text-xl font-bold text-emerald-950">Reading App Login</h2>
+        <p class="text-xs text-gray-500">Enter your name and WhatsApp number to get your login code</p>
+      </div>
+
+      <!-- Step A: Name + WhatsApp -->
+      <div id="waStep1" class="space-y-3.5">
+        <div>
+          <label for="stNameInput" class="block text-xs font-semibold text-gray-700 mb-1">Full Name</label>
+          <input id="stNameInput" type="text" class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm" placeholder="Enter your full name" />
+        </div>
+        <div>
+          <label for="stWaInput" class="block text-xs font-semibold text-gray-700 mb-1">WhatsApp Number</label>
+          <input id="stWaInput" type="tel" maxlength="10" inputmode="numeric" class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-sm" placeholder="10-digit WhatsApp number" />
+        </div>
+        <p id="waErr1" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+        <button id="btnGetWaCode" type="button" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-brands fa-whatsapp text-lg"></i> Get Login Code
+        </button>
+      </div>
+
+      <!-- Step B: Auto-Generated Code Verification -->
+      <div id="waStep2" class="hidden space-y-3.5">
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-4 text-center space-y-1">
+          <div class="text-xs font-semibold text-amber-900">Your Auto-Generated Code</div>
+          <div id="generatedCodeDisplay" class="text-3xl font-extrabold tracking-widest text-emerald-900 font-mono">0000</div>
+          <div class="text-[11px] text-amber-800">Enter this 4-digit code below to continue</div>
+        </div>
+        <div>
+          <label for="stCodeInput" class="block text-xs font-semibold text-gray-700 mb-1">Enter 4-Digit Code</label>
+          <input id="stCodeInput" type="text" maxlength="4" inputmode="numeric" class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 outline-none text-center text-lg font-bold tracking-widest font-mono" placeholder="----" />
+        </div>
+        <p id="waErr2" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+        <button id="btnVerifyWaCode" type="button" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-right-to-bracket"></i> Start Reading
+        </button>
+        <button id="btnBackToWaStep1" type="button" class="w-full text-xs text-gray-500 hover:text-emerald-700 hover:underline font-medium">
+          Change WhatsApp Number
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="bg-gradient-to-r from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-md sticky top-0 z-40">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
@@ -111,9 +158,15 @@
         <img src="logo.png" alt="English Spur Institute" draggable="false" class="h-10 sm:h-11 w-auto object-contain rounded-lg bg-white/95 p-1 shrink-0" />
         <h1 class="text-base sm:text-xl font-bold tracking-tight truncate">Reading App — English Spur Institute</h1>
       </a>
-      <a href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-bold shrink-0 transition">
-        <i class="fa-solid fa-house"></i> Main Site
-      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="headerStudentBadge" class="hidden text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-900 border border-emerald-700 text-emerald-100"></span>
+        <button id="btnStudentLogout" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/25 text-white text-xs font-semibold transition" title="Logout">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+        <a href="https://english-spur.github.io/ENGLISH-SPUR-INSTITUTE/" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-emerald-950 text-xs font-bold transition">
+          <i class="fa-solid fa-house"></i> Main Site
+        </a>
+      </div>
     </div>
   </header>
 
@@ -359,6 +412,13 @@
 
     // --- Read-Only Firebase Setup (Isolated: reading_app_lessons) ---
     const FIREBASE_COLLECTION = 'reading_app_lessons';
+    const STUDENTS_COLLECTION = 'reading_app_students';
+    const STUDENT_STORAGE_KEY = 'es_reading_student_v1';
+    let currentStudent = null;
+    let pendingStudent = null;
+    let sessionStartMs = Date.now();
+    let trackedSecondsFlushed = 0;
+    let trackInterval = null;
     const firebaseConfig = {
       apiKey: 'AIzaSyCnYiWpRov5P75hAN5qbZmhan-zxoB-HzU',
       authDomain: 'lucky-draw-e6fe8.firebaseapp.com',
@@ -566,6 +626,9 @@
         + Object.values(fillScores).filter(Boolean).length
         + Object.values(tfScores).filter(Boolean).length;
       document.getElementById('scoreDisplay').textContent = `${correct} / ${total}`;
+      if (completedStep >= 4 && total > 0 && (Object.keys(clozeScores).length + Object.keys(fillScores).length + Object.keys(tfScores).length) > 0) {
+        syncStudentStory({ score: correct, total });
+      }
     }
 
     function renderLessonChips() {
@@ -740,22 +803,25 @@
 
     // Step progression handlers
     document.getElementById('btnCompleteStep1').addEventListener('click', () => {
-      if (completedStep < 1) completedStep = 1;
+      if (completedStep < 1) {
+        completedStep = 1;
+        syncStudentStory({ incrementRead: true, step: 1 });
+      }
       updateStepUI();
       document.getElementById('step2Section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     document.getElementById('btnCompleteStep2').addEventListener('click', () => {
-      if (completedStep < 2) completedStep = 2;
+      if (completedStep < 2) { completedStep = 2; syncStudentStory({ step: 2 }); }
       updateStepUI();
       document.getElementById('step3Section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     document.getElementById('btnCompleteStep3').addEventListener('click', () => {
-      if (completedStep < 3) completedStep = 3;
+      if (completedStep < 3) { completedStep = 3; syncStudentStory({ step: 3 }); }
       updateStepUI();
       document.getElementById('step4Section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
     document.getElementById('btnCompleteStep4').addEventListener('click', () => {
-      if (completedStep < 4) completedStep = 4;
+      if (completedStep < 4) { completedStep = 4; syncStudentStory({ step: 4 }); }
       updateStepUI();
       document.getElementById('step5Section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
@@ -798,6 +864,179 @@
       renderActiveLesson();
     });
 
+    // --- Student WhatsApp Login & Live Firestore Tracking ---
+    function loadSavedStudent() {
+      try {
+        const raw = localStorage.getItem(STUDENT_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function saveStudentLocal(st) {
+      try {
+        if (st) localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify(st));
+        else localStorage.removeItem(STUDENT_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function applyLoggedInUI() {
+      const ov = document.getElementById('studentLoginOverlay');
+      const badge = document.getElementById('headerStudentBadge');
+      const logoutBtn = document.getElementById('btnStudentLogout');
+      if (currentStudent) {
+        ov.classList.add('hidden');
+        badge.textContent = currentStudent.name;
+        badge.classList.remove('hidden');
+        logoutBtn.classList.remove('hidden');
+        startSessionTimer();
+      } else {
+        ov.classList.remove('hidden');
+        badge.classList.add('hidden');
+        logoutBtn.classList.add('hidden');
+        document.getElementById('waStep1').classList.remove('hidden');
+        document.getElementById('waStep2').classList.add('hidden');
+        stopSessionTimer();
+      }
+    }
+
+    async function flushTimeToFirestore() {
+      if (!currentStudent || !fbDb) return;
+      const elapsedSec = Math.floor((Date.now() - sessionStartMs) / 1000);
+      const delta = elapsedSec - trackedSecondsFlushed;
+      if (delta <= 0) return;
+      trackedSecondsFlushed = elapsedSec;
+      try {
+        const ref = fbDb.collection(STUDENTS_COLLECTION).doc(currentStudent.whatsapp);
+        await ref.set({
+          name: currentStudent.name,
+          whatsapp: currentStudent.whatsapp,
+          accessCode: currentStudent.accessCode,
+          totalSeconds: firebase.firestore.FieldValue.increment(delta),
+          lastActiveAt: new Date().toISOString()
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    function startSessionTimer() {
+      stopSessionTimer();
+      sessionStartMs = Date.now();
+      trackedSecondsFlushed = 0;
+      trackInterval = setInterval(flushTimeToFirestore, 30000);
+    }
+
+    function stopSessionTimer() {
+      if (trackInterval) { clearInterval(trackInterval); trackInterval = null; }
+    }
+
+    async function syncStudentStory(opts = {}) {
+      if (!currentStudent || !fbDb) return;
+      const les = getActiveLesson();
+      const storyId = String(les._docId || les.title || 'story').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const nowIso = new Date().toISOString();
+      const ref = fbDb.collection(STUDENTS_COLLECTION).doc(currentStudent.whatsapp);
+      const storyUpdate = {
+        title: les.title || 'Lesson',
+        lastReadAt: nowIso
+      };
+      if (opts.incrementRead) storyUpdate.readCount = firebase.firestore.FieldValue.increment(1);
+      if (typeof opts.step === 'number') storyUpdate.completedStep = opts.step;
+      if (typeof opts.total === 'number' && opts.total > 0) {
+        storyUpdate.totalQuestions = opts.total;
+        storyUpdate.bestScore = opts.score || 0;
+      }
+      try {
+        await ref.set({
+          name: currentStudent.name,
+          whatsapp: currentStudent.whatsapp,
+          accessCode: currentStudent.accessCode,
+          lastActiveAt: nowIso,
+          stories: { [storyId]: storyUpdate }
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    window.addEventListener('beforeunload', () => { flushTimeToFirestore(); });
+
+    document.getElementById('btnGetWaCode').addEventListener('click', async () => {
+      const name = document.getElementById('stNameInput').value.trim();
+      const wa = document.getElementById('stWaInput').value.replace(/\D/g, '').trim();
+      const err = document.getElementById('waErr1');
+      err.classList.add('hidden');
+
+      if (!name) {
+        err.textContent = 'Please enter your full name.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (wa.length < 10) {
+        err.textContent = 'Please enter a valid 10-digit WhatsApp number.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      pendingStudent = { name, whatsapp: wa, accessCode: code };
+      document.getElementById('generatedCodeDisplay').textContent = code;
+      document.getElementById('stCodeInput').value = '';
+      document.getElementById('waErr2').classList.add('hidden');
+      document.getElementById('waStep1').classList.add('hidden');
+      document.getElementById('waStep2').classList.remove('hidden');
+
+      // Register student in isolated reading_app_students collection immediately
+      if (fbDb) {
+        try {
+          await fbDb.collection(STUDENTS_COLLECTION).doc(wa).set({
+            name,
+            whatsapp: wa,
+            accessCode: code,
+            lastActiveAt: new Date().toISOString()
+          }, { merge: true });
+        } catch (e) {}
+      }
+    });
+
+    document.getElementById('btnVerifyWaCode').addEventListener('click', async () => {
+      const entered = document.getElementById('stCodeInput').value.trim();
+      const err = document.getElementById('waErr2');
+      err.classList.add('hidden');
+      if (!pendingStudent || entered !== pendingStudent.accessCode) {
+        err.textContent = 'Incorrect code. Please enter the 4-digit code shown above.';
+        err.classList.remove('hidden');
+        return;
+      }
+      currentStudent = pendingStudent;
+      saveStudentLocal(currentStudent);
+      applyLoggedInUI();
+      if (fbDb) {
+        try {
+          await fbDb.collection(STUDENTS_COLLECTION).doc(currentStudent.whatsapp).set({
+            name: currentStudent.name,
+            whatsapp: currentStudent.whatsapp,
+            accessCode: currentStudent.accessCode,
+            lastActiveAt: new Date().toISOString()
+          }, { merge: true });
+        } catch (e) {}
+      }
+    });
+
+    document.getElementById('btnBackToWaStep1').addEventListener('click', () => {
+      document.getElementById('waStep2').classList.add('hidden');
+      document.getElementById('waStep1').classList.remove('hidden');
+    });
+
+    document.getElementById('btnStudentLogout').addEventListener('click', async () => {
+      await flushTimeToFirestore();
+      currentStudent = null;
+      pendingStudent = null;
+      saveStudentLocal(null);
+      resetLessonProgress();
+      renderActiveLesson();
+      applyLoggedInUI();
+    });
+
+    // Init student auth state & load cloud lessons
+    currentStudent = loadSavedStudent();
+    applyLoggedInUI();
     fetchCloudLessons();
   </script>
 </body>
